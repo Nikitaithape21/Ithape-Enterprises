@@ -1,0 +1,327 @@
+
+/* =====================================
+   ITHAPE ENTERPRISES - HEADER
+===================================== */
+
+.main-header {
+  width: 100%;
+  position: relative;
+  z-index: 1000;
+  background: #ffffff;
+  font-family: inherit;
+}
+
+/* Announcement Bar */
+
+.header-announcement {
+  width: 100%;
+  min-height: 34px;
+  background: #0c203a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 15px;
+  text-align: center;
+}
+
+.header-announcement p {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.header-announcement span {
+  color: #ffad52;
+  font-weight: 700;
+}
+
+/* Main Header */
+
+.header-main {
+  width: min(94%, 1500px);
+  min-height: 95px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  align-items: center;
+  gap: 25px;
+}
+
+/* Logo */
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.logo-symbol {
+  width: 53px;
+  height: 53px;
+  flex-shrink: 0;
+  background: #0c203a;
+  color: #ff901e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 22px;
+  font-weight: 900;
+  border-bottom: 4px solid #ff901e;
+}
+
+.logo-text h2 {
+  margin: 0;
+  color: #0c203a;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.logo-text h2 span {
+  color: #e98416;
+}
+
+.logo-text p {
+  margin: 5px 0 0;
+  color: #7a8492;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* Search */
+
+.header-search {
+  width: 100%;
+  min-width: 0;
+}
+
+.header-search > * {
+  width: 100%;
+}
+
+.header-search-mobile,
+.mobile-search-panel {
+  display: none;
+}
+
+/* Header Actions */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  min-width: 0;
+}
+
+.header-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #0c203a;
+  transition: 0.25s ease;
+  min-width: 0;
+}
+
+.header-action:hover {
+  color: #e98416;
+}
+
+.header-action-icon {
+  font-size: 25px;
+  line-height: 1;
+}
+
+.header-action-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.header-action-text small {
+  color: #7a8492;
+  font-size: 11px;
+}
+
+.header-action-text strong {
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* =====================================
+   LAPTOP RESPONSIVE
+===================================== */
+
+@media (max-width: 1200px) {
+  .header-main {
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 15px;
+  }
+
+  .header-actions {
+    gap: 13px;
+  }
+
+  .logo-text h2 {
+    font-size: 20px;
+  }
+
+  .header-action-icon {
+    font-size: 22px;
+  }
+}
+
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
+
+@media (max-width: 900px) {
+  .header-main {
+    grid-template-columns: 1fr auto;
+    min-height: 80px;
+    gap: 15px;
+  }
+
+  .header-search {
+    display: none;
+  }
+
+  .header-actions {
+    gap: 18px;
+  }
+
+  .header-search-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border: 1px solid #e1e6ed;
+    background: #f5f7fa;
+    color: #0c203a;
+    border-radius: 9px;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  .mobile-search-panel {
+    display: block;
+    padding: 12px 4%;
+    background: white;
+    border-top: 1px solid #edf0f4;
+  }
+
+  .header-action-text {
+    display: none;
+  }
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 600px) {
+  .header-announcement {
+    min-height: 30px;
+    padding: 6px 8px;
+  }
+
+  .header-announcement p {
+    font-size: 10px;
+  }
+
+  .header-main {
+    width: 94%;
+    min-height: 72px;
+    gap: 8px;
+  }
+
+  .header-logo {
+    gap: 8px;
+  }
+
+  .logo-symbol {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    font-size: 17px;
+    border-bottom-width: 3px;
+  }
+
+  .logo-text h2 {
+    font-size: 16px;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text p {
+    font-size: 7px;
+    letter-spacing: 1.3px;
+    margin-top: 3px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .header-search-mobile {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+
+  .header-action-icon {
+    font-size: 21px;
+  }
+
+  .mobile-search-panel {
+    padding: 12px 3%;
+  }
+}
+
+/* =====================================
+   EXTRA SMALL MOBILE
+===================================== */
+
+@media (max-width: 360px) {
+  .header-main {
+    width: 96%;
+  }
+
+  .logo-symbol {
+    width: 35px;
+    height: 35px;
+    font-size: 15px;
+  }
+
+  .logo-text h2 {
+    font-size: 14px;
+  }
+
+  .logo-text p {
+    font-size: 6px;
+    letter-spacing: 1px;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  .header-search-mobile {
+    width: 30px;
+    height: 30px;
+  }
+
+  .header-action-icon {
+    font-size: 19px;
+  }
+}
