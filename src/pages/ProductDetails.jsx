@@ -1,11 +1,12 @@
 
 import React, { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import products from "../data/products";
 import categories from "../data/categories";
 import "../CSS/ProductDetails.css";
 
 function ProductDetails() {
+  const navigate = useNavigate();
   const { productId } = useParams();
   const product = products.find(
     (item) => String(item.id) === String(productId)
@@ -121,7 +122,10 @@ function ProductDetails() {
             </button>
 
             {message && (
-              <p className="cart-success-message">{message}</p>
+              <>
+                <p className="cart-success-message">{message}</p>
+                <button className="cart-success-goto-cart" onClick={()=>navigate("/cart")}>Go To Cart</button>
+              </>
             )}
 
             <div className="product-benefits">

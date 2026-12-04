@@ -175,7 +175,8 @@
   transition: background 0.2s ease;
 }
 
-.details-add-cart:hover {
+.details-add-cart:hover,
+.cart-success-goto-cart:hover {
   background: #f28c28;
 }
 
@@ -242,6 +243,19 @@
   text-decoration: none;
 }
 
+.cart-success-goto-cart{
+  width: 100%;
+  height: 49px;
+  background: #102b50;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
 /* Responsive */
 @media (max-width: 850px) {
   .product-details-container {
@@ -292,3 +306,5 @@
     font-size: 23px;
   }
 }
+
+
