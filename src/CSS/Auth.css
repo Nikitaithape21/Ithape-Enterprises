@@ -210,3 +210,314 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================
+   PREMIUM LOGIN PAGE
+   ITHAPE ENTERPRISES
+========================================= */
+
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 590px;
+  padding: 45px 18px;
+  background: linear-gradient(135deg, #f4f5f8, #eef1f6);
+}
+
+/* LOGIN CARD */
+
+.auth-page .auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 465px;
+  padding: 38px 40px;
+  background: #ffffff;
+  border: 1px solid #e8e5df;
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(16, 39, 70, 0.09);
+  text-align: center;
+}
+
+/* BRAND LOGO */
+
+.login-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 15px;
+  color: #ff8a24;
+  background: #102746;
+  border-bottom: 4px solid #ff8a24;
+  border-radius: 13px;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.login-welcome-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #e87512;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* HEADING */
+
+.auth-page .auth-card h2 {
+  margin: 0 0 8px;
+  color: #102746;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.login-subtitle {
+  margin: 0 auto 27px;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* FORM */
+
+.auth-page .auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  text-align: left;
+}
+
+.login-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.login-form-group label {
+  display: block;
+  color: #102746;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* INPUTS */
+
+.login-form-group input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  color: #102746;
+  background: #fbfcfe;
+  border: 1px solid #dce2e9;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.login-form-group input::placeholder {
+  color: #a0a9b5;
+}
+
+.login-form-group input:focus {
+  background: #ffffff;
+  border-color: #ff8a24;
+  box-shadow: 0 0 0 3px rgba(255, 138, 36, 0.12);
+}
+
+/* PASSWORD */
+
+.login-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.login-password-wrapper input {
+  padding-right: 65px;
+}
+
+.login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  padding: 5px;
+  color: #e87512;
+  background: transparent;
+  border: none;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* FORGOT PASSWORD */
+
+.auth-page .auth-forgot {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin: -5px 0 18px;
+}
+
+.auth-page .auth-forgot a {
+  color: #e87512;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-page .auth-forgot a:hover {
+  color: #102746;
+  text-decoration: underline;
+}
+
+/* ERROR MESSAGE */
+
+.auth-page .auth-message {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  color: #b32d2d;
+  background: #fff0ef;
+  border: 1px solid #f3d1ce;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* LOGIN BUTTON */
+
+.auth-page .auth-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 49px;
+  margin-top: 3px;
+  padding: 12px 18px;
+  color: #ffffff;
+  background: #102746;
+  border: 1px solid #102746;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.auth-page .auth-submit:hover {
+  background: #ff8a24;
+  border-color: #ff8a24;
+  box-shadow: 0 5px 15px rgba(255, 138, 36, 0.2);
+}
+
+/* DIVIDER */
+
+.login-divider {
+  position: relative;
+  margin: 25px 0 18px;
+  text-align: center;
+  border-top: 1px solid #e9edf1;
+}
+
+.login-divider span {
+  position: relative;
+  top: -9px;
+  padding: 0 12px;
+  color: #929baa;
+  background: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* SIGNUP LINK */
+
+.auth-page .auth-switch {
+  margin: 0;
+  color: #718096;
+  font-size: 12px;
+}
+
+.auth-page .auth-switch a {
+  color: #e87512;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.auth-page .auth-switch a:hover {
+  color: #102746;
+}
+
+/* BACK HOME */
+
+.auth-page .auth-back {
+  display: block;
+  margin: 23px auto 0;
+  padding: 8px 14px;
+  color: #526174;
+  background: #f5f6f8;
+  border: 1px solid #e2e6eb;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-page .auth-back:hover {
+  color: #ffffff;
+  background: #102746;
+  border-color: #102746;
+}
+
+/* TABLET */
+
+@media (max-width: 768px) {
+  .auth-page {
+    min-height: 540px;
+    padding: 35px 16px;
+  }
+
+  .auth-page .auth-card {
+    max-width: 440px;
+    padding: 32px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .auth-page {
+    min-height: 520px;
+    padding: 28px 14px;
+  }
+
+  .auth-page .auth-card {
+    padding: 27px 20px;
+    border-radius: 12px;
+  }
+
+  .auth-page .auth-card h2 {
+    font-size: 24px;
+  }
+
+  .login-subtitle {
+    font-size: 12px;
+  }
+
+  .login-form-group input {
+    height: 46px;
+  }
+}

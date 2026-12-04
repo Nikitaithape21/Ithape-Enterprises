@@ -1450,3 +1450,31 @@
     min-height: 165px;
   }
 }
+
+
+
+/* ACCOUNT LOGOUT BUTTON */
+
+.account-logout-btn {
+  padding: 10px 19px;
+  color: #c43f3f;
+  background: #fff5f3;
+  border: 1px solid #f1d8d4;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.account-logout-btn:hover {
+  color: #ffffff;
+  background: #c43f3f;
+  border-color: #c43f3f;
+}
+
+@media (max-width: 480px) {
+  .account-logout-btn {
+    padding: 8px 12px;
+  }
+}

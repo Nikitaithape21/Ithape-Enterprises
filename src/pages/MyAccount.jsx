@@ -1,18 +1,30 @@
 
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import "../CSS/Account.css";
 
 function MyAccount() {
-  const [user, setUser] = useState({});
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const savedUser = JSON.parse(
-      localStorage.getItem("user") || "{}"
+  // CHECK LOGIN SESSION
+  const [user] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "null");
+    } catch {
+      return null;
+    }
+  });
+
+  // REDIRECT IF NOT LOGGED IN
+  if (!user) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: "/my-account" }}
+      />
     );
-
-    setUser(savedUser);
-  }, []);
+  }
 
   const customerName =
     user.firstName ||
@@ -54,6 +66,12 @@ function MyAccount() {
     },
   ];
 
+  // LOGOUT
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    navigate("/login", { replace: true });
+  };
+
   return (
     <div className="account-page">
       <div className="account-container">
@@ -66,9 +84,7 @@ function MyAccount() {
               ITHAPE ENTERPRISES
             </span>
 
-            <h1>
-              Hello, {customerName}!
-            </h1>
+            <h1>Hello, {customerName}!</h1>
 
             <p>
               Welcome to your personal shopping dashboard.
@@ -87,15 +103,23 @@ function MyAccount() {
 
         </section>
 
-        {/* DASHBOARD HEADING */}
+        {/* ACCOUNT HEADING */}
         <div className="account-section-heading">
           <div>
             <h2>My Account</h2>
             <p>Manage your Ithape Enterprises account.</p>
           </div>
+
+          <button
+            type="button"
+            className="account-logout-btn"
+            onClick={handleLogout}
+          >
+            Logout
+          </button>
         </div>
 
-        {/* ACCOUNT DASHBOARD */}
+        {/* ACCOUNT CARDS */}
         <section className="account-dashboard">
 
           {accountCards.map((card) => (
@@ -104,20 +128,16 @@ function MyAccount() {
               className="account-dashboard-card"
               key={card.title}
             >
-
               <div className="account-card-top">
                 <div className="account-card-icon">
                   {card.icon}
                 </div>
 
-                <span className="account-card-arrow">
-                  ↗
-                </span>
+                <span className="account-card-arrow">↗</span>
               </div>
 
               <div className="account-card-content">
                 <h3>{card.title}</h3>
-
                 <p>{card.description}</p>
               </div>
 
@@ -125,17 +145,16 @@ function MyAccount() {
                 {card.action}
                 <span>→</span>
               </div>
-
             </Link>
           ))}
 
         </section>
 
-        {/* ASSISTANCE SECTION */}
+        {/* HELP SECTION */}
         <section className="account-help">
 
           <div className="account-help-icon">
-            <span>🎧</span>
+            🎧
           </div>
 
           <div className="account-help-content">
