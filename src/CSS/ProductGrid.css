@@ -295,3 +295,20 @@
     height: 200px;
   }
 }
+
+
+
+.product-wishlist-btn.active {
+  color: #e63946;
+  background: #ffffff;
+}
+
+.product-wishlist-btn.active:hover {
+  color: #ffffff;
+  background: #e63946;
+}
+
+.product-wishlist-btn:focus-visible {
+  outline: 2px solid #ff8a24;
+  outline-offset: 3px;
+}

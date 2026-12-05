@@ -1,5 +1,6 @@
 
 export const products = [
+  // Electronics
   {
     id: "P001",
     name: "Premium Electrical Wire",
@@ -26,6 +27,8 @@ export const products = [
     featured: true,
     newArrival: true,
   },
+
+  // Paints
   {
     id: "P003",
     name: "Interior Wall Paint",
@@ -52,6 +55,8 @@ export const products = [
     featured: false,
     newArrival: true,
   },
+
+  // Water Pumps
   {
     id: "P005",
     name: "Water Pump Motor",
@@ -78,6 +83,8 @@ export const products = [
     featured: false,
     newArrival: true,
   },
+
+  // Agriculture
   {
     id: "P007",
     name: "Agriculture Equipment",
@@ -102,6 +109,36 @@ export const products = [
     image: "https://images.unsplash.com/photo-1516937941344-00b4e0337589?w=700",
     stock: 35,
     featured: false,
+    newArrival: true,
+  },
+
+  // Plumbing
+  {
+    id: "P009",
+    name: "PVC Plumbing Pipe",
+    category: "plumbing",
+    categoryId: "plumbing",
+    description:
+      "Durable PVC pipe for household and general plumbing applications.",
+    price: 450,
+    oldPrice: 550,
+    image: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=700",
+    stock: 40,
+    featured: true,
+    newArrival: false,
+  },
+  {
+    id: "P010",
+    name: "Plumbing Pipe Fittings",
+    category: "plumbing",
+    categoryId: "plumbing",
+    description:
+      "Essential pipe fittings for plumbing connections and installations.",
+    price: 250,
+    oldPrice: 300,
+    image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=700",
+    stock: 50,
+    featured: true,
     newArrival: true,
   },
 ];

@@ -1,0 +1,895 @@
+
+/* =====================================
+   ELECTRONICS PAGE
+===================================== */
+
+.electronics-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 0 0 70px;
+  background: #f7f6f1;
+  color: #172c42;
+  font-family: inherit;
+}
+
+.electronics-page * {
+  box-sizing: border-box;
+}
+
+.electronics-page a {
+  text-decoration: none;
+}
+
+/* =====================================
+   HERO BANNER
+===================================== */
+
+.electronics-hero {
+  position: relative;
+  width: 100%;
+  height: 560px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background: #172c42;
+  margin-bottom: 55px;
+}
+
+.electronics-hero-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.electronics-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(13, 35, 57, 0.96) 0%,
+    rgba(13, 35, 57, 0.82) 42%,
+    rgba(13, 35, 57, 0.35) 100%
+  );
+}
+
+.electronics-hero-content {
+  position: relative;
+  z-index: 2;
+  width: min(1345px, 82%);
+  margin: 0 auto;
+  color: #fff;
+}
+
+.electronics-hero-tag {
+  display: block;
+  color: #f39228;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin-bottom: 27px;
+}
+
+.electronics-hero-content h1 {
+  color: #fff;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 1.12;
+  margin: 0 0 23px;
+  max-width: 650px;
+}
+
+.electronics-hero-content p {
+  max-width: 560px;
+  color: #f0f2f4;
+  font-size: 17px;
+  line-height: 1.8;
+  margin: 0 0 30px;
+}
+
+.electronics-hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.electronics-hero-primary,
+.electronics-hero-secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: all 0.25s ease;
+}
+
+.electronics-hero-primary {
+  color: #fff;
+  background: #f28b25;
+  border: 1px solid #f28b25;
+}
+
+.electronics-hero-primary:hover {
+  background: #d97513;
+  border-color: #d97513;
+}
+
+.electronics-hero-secondary {
+  color: #fff;
+  border: 1px solid #fff;
+  background: transparent;
+}
+
+.electronics-hero-secondary:hover {
+  color: #172c42;
+  background: #fff;
+}
+
+/* =====================================
+   COMMON EYEBROW
+===================================== */
+
+.electronics-eyebrow {
+  display: inline-block;
+  color: #df851f;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+/* =====================================
+   CATEGORY HEADER
+===================================== */
+
+.electronics-category-header,
+.electronics-category-section,
+.electronics-solutions-section,
+.electronics-products-section,
+.electronics-tips-section {
+  width: min(1290px, 90%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.electronics-category-header {
+  margin-bottom: 34px;
+}
+
+.electronics-category-header h1 {
+  color: #172c42;
+  font-size: clamp(30px, 3.2vw, 40px);
+  line-height: 1.2;
+  font-weight: 750;
+  margin: 0 0 18px;
+}
+
+.electronics-category-header p {
+  color: #777d84;
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* =====================================
+   CATEGORY CARDS
+===================================== */
+
+.electronics-category-section {
+  margin-bottom: 95px;
+}
+
+.electronics-category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.electronics-category-card {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e9e7e1;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(20, 35, 50, 0.025);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.electronics-category-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(20, 35, 50, 0.09);
+}
+
+.electronics-category-image {
+  width: 100%;
+  height: 210px;
+  overflow: hidden;
+  background: #e9e7e1;
+}
+
+.electronics-category-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.electronics-category-card:hover .electronics-category-image img {
+  transform: scale(1.05);
+}
+
+.electronics-category-info {
+  padding: 18px 20px 21px;
+}
+
+.electronics-category-info h3 {
+  color: #172c42;
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 9px;
+}
+
+.electronics-category-info p {
+  min-height: 45px;
+  color: #85898d;
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0 0 10px;
+}
+
+.electronics-category-info > span {
+  color: #df851f;
+  font-size: 14px;
+  font-weight: 650;
+  transition: color 0.2s ease;
+}
+
+.electronics-category-card:hover .electronics-category-info > span {
+  color: #b9680d;
+}
+
+/* =====================================
+   FEATURE SECTION
+===================================== */
+
+.electronics-feature-section {
+  width: min(1290px, 90%);
+  margin: 0 auto 100px;
+  padding: 55px 48px;
+  display: grid;
+  grid-template-columns: 1fr 0.95fr;
+  align-items: center;
+  gap: 45px;
+  background: #fff;
+  border-radius: 15px;
+}
+
+.electronics-feature-content h2 {
+  max-width: 570px;
+  color: #172c42;
+  font-size: clamp(29px, 3vw, 39px);
+  line-height: 1.25;
+  font-weight: 750;
+  margin: 0 0 20px;
+}
+
+.electronics-feature-content > p {
+  max-width: 540px;
+  color: #777d84;
+  font-size: 15px;
+  line-height: 1.85;
+  margin: 0 0 25px;
+}
+
+.electronics-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 22px;
+  border-radius: 5px;
+  background: #df851f;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.electronics-primary-button:hover {
+  background: #bd6c12;
+  transform: translateY(-2px);
+}
+
+.electronics-feature-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-top: 35px;
+}
+
+.electronics-feature-points > div {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.electronics-feature-points span {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #fff2e1;
+  color: #d47a17;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.electronics-feature-points p {
+  color: #34485c;
+  font-size: 13px;
+  font-weight: 650;
+  margin: 0;
+}
+
+.electronics-feature-image {
+  height: 370px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #eee9df;
+}
+
+.electronics-feature-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =====================================
+   SECTION HEADINGS
+===================================== */
+
+.electronics-solutions-section,
+.electronics-products-section {
+  margin-bottom: 100px;
+}
+
+.electronics-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.electronics-section-heading h2,
+.electronics-tips-heading h2 {
+  color: #172c42;
+  font-size: clamp(27px, 3vw, 36px);
+  line-height: 1.25;
+  font-weight: 750;
+  margin: 0 0 10px;
+}
+
+.electronics-section-heading p {
+  color: #85898d;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.electronics-section-heading > a {
+  flex-shrink: 0;
+  color: #df851f;
+  font-size: 14px;
+  font-weight: 700;
+  padding-bottom: 8px;
+}
+
+.electronics-section-heading > a:hover {
+  color: #b9680d;
+}
+
+/* =====================================
+   SOLUTIONS GRID
+===================================== */
+
+.electronics-solutions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.electronics-solution-card {
+  display: block;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e9e7e1;
+  border-radius: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.electronics-solution-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(20, 35, 50, 0.08);
+}
+
+.electronics-solution-image {
+  height: 190px;
+  overflow: hidden;
+  background: #e9e7e1;
+}
+
+.electronics-solution-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.electronics-solution-card:hover img {
+  transform: scale(1.05);
+}
+
+.electronics-solution-info {
+  padding: 19px 19px 22px;
+}
+
+.electronics-solution-info h3 {
+  color: #172c42;
+  font-size: 17px;
+  margin: 0 0 9px;
+}
+
+.electronics-solution-info p {
+  min-height: 60px;
+  color: #85898d;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 12px;
+}
+
+.electronics-solution-info span {
+  color: #df851f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =====================================
+   FEATURED PRODUCTS
+===================================== */
+
+.electronics-product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.electronics-product-card {
+  display: block;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e9e7e1;
+  border-radius: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.electronics-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px rgba(20, 35, 50, 0.08);
+}
+
+.electronics-product-image {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  background: #f0eee8;
+}
+
+.electronics-product-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.electronics-product-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  background: #df851f;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.electronics-product-info {
+  padding: 18px;
+}
+
+.electronics-product-info h3 {
+  color: #172c42;
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+.electronics-product-price {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.electronics-product-price strong {
+  color: #172c42;
+  font-size: 17px;
+}
+
+.electronics-product-price del {
+  color: #999;
+  font-size: 13px;
+}
+
+.electronics-product-info > span {
+  color: #df851f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.electronics-empty {
+  padding: 45px 20px;
+  background: #fff;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.electronics-empty h3 {
+  color: #172c42;
+  margin: 0 0 10px;
+}
+
+.electronics-empty p {
+  color: #85898d;
+  margin: 0;
+}
+
+/* =====================================
+   SHOPPING TIPS
+===================================== */
+
+.electronics-tips-section {
+  margin-bottom: 85px;
+}
+
+.electronics-tips-heading {
+  margin-bottom: 28px;
+}
+
+.electronics-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.electronics-tips-grid article {
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e9e7e1;
+  border-radius: 10px;
+}
+
+.electronics-tips-grid article > span {
+  display: inline-block;
+  color: #df851f;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.electronics-tips-grid h3 {
+  color: #172c42;
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+
+.electronics-tips-grid p {
+  color: #85898d;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0;
+}
+
+/* =====================================
+   CONTACT SECTION
+===================================== */
+
+.electronics-contact-section {
+  width: min(1290px, 90%);
+  margin: 0 auto;
+  padding: 42px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  border-radius: 12px;
+  background: #172c42;
+}
+
+.electronics-contact-section .electronics-eyebrow {
+  color: #f0a443;
+}
+
+.electronics-contact-section h2 {
+  color: #fff;
+  font-size: clamp(24px, 2.7vw, 32px);
+  margin: 0 0 12px;
+}
+
+.electronics-contact-section p {
+  max-width: 650px;
+  color: #d2d9df;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.electronics-contact-button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 24px;
+  background: #df851f;
+  color: #fff;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.25s ease;
+}
+
+.electronics-contact-button:hover {
+  background: #bd6c12;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 1050px) {
+  .electronics-category-grid,
+  .electronics-solutions-grid,
+  .electronics-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .electronics-feature-section {
+    gap: 28px;
+    padding: 38px;
+  }
+
+  .electronics-feature-image {
+    height: 330px;
+  }
+}
+
+@media (max-width: 700px) {
+  .electronics-page {
+    padding: 0 0 45px;
+  }
+
+  /* Hero */
+  .electronics-hero {
+    height: 490px;
+    margin-bottom: 40px;
+  }
+
+  .electronics-hero-content {
+    width: 88%;
+  }
+
+  .electronics-hero-tag {
+    font-size: 10px;
+    letter-spacing: 2px;
+    line-height: 1.7;
+  }
+
+  .electronics-hero-content h1 {
+    font-size: 39px;
+  }
+
+  .electronics-hero-content p {
+    font-size: 14px;
+  }
+
+  .electronics-hero-primary,
+  .electronics-hero-secondary {
+    min-height: 48px;
+    padding: 0 17px;
+    font-size: 13px;
+  }
+
+  .electronics-hero-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(13, 35, 57, 0.94),
+      rgba(13, 35, 57, 0.65)
+    );
+  }
+
+  /* Sections */
+  .electronics-category-header,
+  .electronics-category-section,
+  .electronics-solutions-section,
+  .electronics-products-section,
+  .electronics-tips-section,
+  .electronics-feature-section,
+  .electronics-contact-section {
+    width: 92%;
+  }
+
+  .electronics-category-header {
+    margin-bottom: 25px;
+  }
+
+  .electronics-category-header h1 {
+    font-size: 29px;
+  }
+
+  .electronics-category-header p {
+    font-size: 14px;
+  }
+
+  .electronics-category-section,
+  .electronics-feature-section,
+  .electronics-solutions-section,
+  .electronics-products-section {
+    margin-bottom: 65px;
+  }
+
+  .electronics-category-grid,
+  .electronics-solutions-grid,
+  .electronics-product-grid {
+    gap: 14px;
+  }
+
+  .electronics-category-image {
+    height: 155px;
+  }
+
+  .electronics-category-info {
+    padding: 14px;
+  }
+
+  .electronics-category-info h3 {
+    font-size: 16px;
+  }
+
+  .electronics-category-info p {
+    font-size: 12px;
+  }
+
+  /* Feature */
+  .electronics-feature-section {
+    grid-template-columns: 1fr;
+    padding: 27px 22px;
+    gap: 25px;
+  }
+
+  .electronics-feature-content h2 {
+    font-size: 28px;
+  }
+
+  .electronics-feature-image {
+    height: 250px;
+  }
+
+  /* Headings */
+  .electronics-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .electronics-section-heading h2,
+  .electronics-tips-heading h2 {
+    font-size: 27px;
+  }
+
+  /* Solutions */
+  .electronics-solution-image {
+    height: 150px;
+  }
+
+  .electronics-solution-info {
+    padding: 14px;
+  }
+
+  .electronics-solution-info h3 {
+    font-size: 15px;
+  }
+
+  .electronics-solution-info p {
+    font-size: 12px;
+  }
+
+  /* Products */
+  .electronics-product-image {
+    height: 165px;
+  }
+
+  .electronics-product-info {
+    padding: 13px;
+  }
+
+  .electronics-product-info h3 {
+    font-size: 14px;
+  }
+
+  /* Tips */
+  .electronics-tips-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .electronics-tips-grid article {
+    padding: 22px;
+  }
+
+  /* Contact */
+  .electronics-contact-section {
+    padding: 30px 23px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 430px) {
+  .electronics-hero {
+    height: 450px;
+  }
+
+  .electronics-hero-content h1 {
+    font-size: 34px;
+  }
+
+  .electronics-hero-buttons {
+    gap: 10px;
+  }
+
+  .electronics-category-grid,
+  .electronics-solutions-grid,
+  .electronics-product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .electronics-category-image {
+    height: 210px;
+  }
+
+  .electronics-solution-image {
+    height: 200px;
+  }
+
+  .electronics-product-image {
+    height: 220px;
+  }
+
+  .electronics-feature-points {
+    gap: 15px;
+  }
+
+  .electronics-contact-section h2 {
+    font-size: 24px;
+  }
+}

@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useWishlist } from "../context/WishlistContext";
 import categories from "../data/categories";
 import "../CSS/Home.css";
 
@@ -132,14 +133,8 @@ const newArrivals = [
 const Home = () => {
   const [activeOffer, setActiveOffer] = useState(0);
 
-  // Load wishlist from localStorage when Home page opens
-  const [wishlistItems, setWishlistItems] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("wishlist") || "[]");
-    } catch {
-      return [];
-    }
-  });
+  // SHARED WISHLIST CONTEXT
+  const { wishlist, toggleWishlist } = useWishlist();
 
   // AUTOMATIC OFFER SLIDER
   useEffect(() => {
@@ -150,22 +145,6 @@ const Home = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // ADD OR REMOVE FROM WISHLIST
-  const toggleWishlist = (product) => {
-    setWishlistItems((current) => {
-      const exists = current.some((item) => item.id === product.id);
-
-      const updatedWishlist = exists
-        ? current.filter((item) => item.id !== product.id)
-        : [...current, product];
-
-      // Save updated wishlist for the Wishlist page
-      localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
-
-      return updatedWishlist;
-    });
-  };
-
   // ADD TO CART
   const addToCart = (product) => {
     const existingCart = JSON.parse(
@@ -173,14 +152,14 @@ const Home = () => {
     );
 
     const existingProduct = existingCart.find(
-      (item) => item.id === product.id
+      (item) => String(item.id) === String(product.id)
     );
 
     let updatedCart;
 
     if (existingProduct) {
       updatedCart = existingCart.map((item) =>
-        item.id === product.id
+        String(item.id) === String(product.id)
           ? { ...item, quantity: (item.quantity || 1) + 1 }
           : item
       );
@@ -196,10 +175,23 @@ const Home = () => {
     alert(`${product.name} added to cart!`);
   };
 
+  // ADD OR REMOVE FROM SHARED WISHLIST
+  const handleWishlist = (e, product) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!product?.id) {
+      console.error("Invalid wishlist product:", product);
+      return;
+    }
+
+    toggleWishlist(product);
+  };
+
   // PRODUCT CARD
   const renderProduct = (product) => {
-    const isWishlisted = wishlistItems.some(
-      (item) => item.id === product.id
+    const isWishlisted = wishlist.some(
+      (item) => String(item.id) === String(product.id)
     );
 
     return (
@@ -210,9 +202,11 @@ const Home = () => {
             <span className="product-tag">{product.tag}</span>
           )}
 
+          {/* WISHLIST BUTTON */}
           <button
+            type="button"
             className={`wishlist-btn ${isWishlisted ? "active" : ""}`}
-            onClick={() => toggleWishlist(product)}
+            onClick={(e) => handleWishlist(e, product)}
             aria-label={
               isWishlisted ? "Remove from wishlist" : "Add to wishlist"
             }
@@ -241,17 +235,18 @@ const Home = () => {
 
           <div className="product-price">
             <strong>
-              ₹{product.price.toLocaleString("en-IN")}
+              ₹{Number(product.price).toLocaleString("en-IN")}
             </strong>
 
             {product.oldPrice && (
               <del>
-                ₹{product.oldPrice.toLocaleString("en-IN")}
+                ₹{Number(product.oldPrice).toLocaleString("en-IN")}
               </del>
             )}
           </div>
 
           <button
+            type="button"
             className="add-cart-btn"
             onClick={() => addToCart(product)}
           >
@@ -296,6 +291,7 @@ const Home = () => {
         <div className="offer-dots">
           {offers.map((_, index) => (
             <button
+              type="button"
               key={index}
               className={activeOffer === index ? "active" : ""}
               onClick={() => setActiveOffer(index)}

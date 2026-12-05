@@ -1,0 +1,526 @@
+
+.agriculture-page {
+  width: 100%;
+  overflow: hidden;
+  background: #fffaf2;
+  color: #172b4d;
+}
+
+.agriculture-page * {
+  box-sizing: border-box;
+}
+
+.agriculture-page a {
+  text-decoration: none;
+}
+
+/* HERO */
+.agriculture-hero {
+  min-height: 440px;
+  background-image: url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1800");
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.agriculture-hero-overlay {
+  min-height: 440px;
+  display: flex;
+  align-items: center;
+  padding: 65px 8%;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 27, 52, 0.94) 0%,
+    rgba(8, 27, 52, 0.76) 48%,
+    rgba(8, 27, 52, 0.15) 100%
+  );
+}
+
+.agriculture-hero-content {
+  max-width: 650px;
+  color: #fff;
+}
+
+.agriculture-tag,
+.agriculture-section-heading > span,
+.agriculture-contact-section > div > span {
+  display: inline-block;
+  color: #f28c28;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+.agriculture-hero-content h1 {
+  font-size: clamp(34px, 5vw, 55px);
+  line-height: 1.15;
+  margin: 0 0 20px;
+  font-weight: 800;
+}
+
+.agriculture-hero-content h1 span {
+  color: #f28c28;
+}
+
+.agriculture-hero-content p {
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #e6eaf0;
+  margin-bottom: 28px;
+}
+
+.agriculture-hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.agriculture-primary-btn,
+.agriculture-secondary-btn,
+.agriculture-contact-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 23px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: 0.25s ease;
+}
+
+.agriculture-primary-btn,
+.agriculture-contact-btn {
+  background: #f28c28;
+  color: #fff;
+}
+
+.agriculture-primary-btn:hover,
+.agriculture-contact-btn:hover {
+  background: #d97012;
+  transform: translateY(-2px);
+}
+
+.agriculture-secondary-btn {
+  border: 1px solid #fff;
+  color: #fff;
+}
+
+.agriculture-secondary-btn:hover {
+  background: #fff;
+  color: #172b4d;
+}
+
+/* COMMON SECTION */
+.agriculture-section,
+.agriculture-solutions-section,
+.agriculture-why-section {
+  padding: 65px 7%;
+}
+
+.agriculture-section-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.agriculture-section-heading h2 {
+  color: #142b4d;
+  font-size: clamp(26px, 3vw, 35px);
+  margin: 0 0 12px;
+  font-weight: 800;
+}
+
+.agriculture-section-heading p {
+  color: #697586;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 auto;
+  max-width: 650px;
+}
+
+/* CATEGORY GRID */
+.agriculture-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.agriculture-category-card {
+  display: block;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #eee6da;
+  box-shadow: 0 5px 18px rgba(20, 43, 77, 0.07);
+  transition: 0.3s ease;
+}
+
+.agriculture-category-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(20, 43, 77, 0.13);
+}
+
+.agriculture-category-image {
+  height: 205px;
+  overflow: hidden;
+  background: #eee;
+}
+
+.agriculture-category-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.agriculture-category-card:hover img {
+  transform: scale(1.06);
+}
+
+.agriculture-category-info {
+  padding: 20px;
+}
+
+.agriculture-category-info h3 {
+  color: #142b4d;
+  font-size: 19px;
+  margin: 0 0 9px;
+}
+
+.agriculture-category-info p {
+  color: #707b8b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 15px;
+}
+
+.agriculture-category-info span,
+.agriculture-product-link {
+  color: #e77c1b;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* SOLUTIONS */
+.agriculture-solutions-section {
+  background: #f1eadf;
+}
+
+.agriculture-solutions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.agriculture-solution-card {
+  background: #fff;
+  padding: 28px 20px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1px solid #eee5d8;
+  transition: 0.25s ease;
+}
+
+.agriculture-solution-card:hover {
+  transform: translateY(-5px);
+  border-color: #f28c28;
+}
+
+.agriculture-solution-icon {
+  font-size: 36px;
+  margin-bottom: 14px;
+}
+
+.agriculture-solution-card h3 {
+  color: #142b4d;
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+.agriculture-solution-card p {
+  color: #707b8b;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* PRODUCTS */
+.agriculture-product-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  text-align: left;
+}
+
+.agriculture-product-heading p {
+  margin-left: 0;
+}
+
+.agriculture-view-all {
+  flex-shrink: 0;
+  color: #e77c1b;
+  font-weight: 700;
+  font-size: 14px;
+  padding-bottom: 8px;
+}
+
+.agriculture-product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 23px;
+}
+
+.agriculture-product-card {
+  background: #fff;
+  border: 1px solid #eee6da;
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(20, 43, 77, 0.06);
+  transition: 0.3s ease;
+}
+
+.agriculture-product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(20, 43, 77, 0.12);
+}
+
+.agriculture-product-image {
+  height: 220px;
+  position: relative;
+  overflow: hidden;
+  background: #f2f2f2;
+}
+
+.agriculture-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.agriculture-product-badge {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  background: #f28c28;
+  color: #fff;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+.agriculture-product-info {
+  padding: 19px;
+}
+
+.agriculture-product-info h3 {
+  font-size: 17px;
+  color: #142b4d;
+  margin: 0 0 9px;
+}
+
+.agriculture-product-info p {
+  color: #77808e;
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 42px;
+  margin: 0 0 13px;
+}
+
+.agriculture-product-price {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.agriculture-product-price strong {
+  color: #142b4d;
+  font-size: 19px;
+}
+
+.agriculture-product-price del {
+  color: #9299a3;
+  font-size: 13px;
+}
+
+.agriculture-empty-products {
+  text-align: center;
+  padding: 35px 15px;
+  background: #fff;
+  border-radius: 10px;
+}
+
+/* WHY CHOOSE US */
+.agriculture-why-section {
+  background: #142b4d;
+}
+
+.agriculture-why-section .agriculture-section-heading h2 {
+  color: #fff;
+}
+
+.agriculture-why-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.agriculture-why-card {
+  text-align: center;
+  padding: 25px 17px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+
+.agriculture-why-card > span {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f28c28;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.agriculture-why-card h3 {
+  color: #fff;
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+
+.agriculture-why-card p {
+  color: #d0d8e3;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* CONTACT */
+.agriculture-contact-section {
+  margin: 55px 7%;
+  padding: 38px 40px;
+  background: #f1eadf;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+}
+
+.agriculture-contact-section > div {
+  max-width: 650px;
+}
+
+.agriculture-contact-section > div > span {
+  margin-bottom: 8px;
+}
+
+.agriculture-contact-section h2 {
+  color: #142b4d;
+  font-size: 26px;
+  margin: 0 0 10px;
+}
+
+.agriculture-contact-section p {
+  color: #697586;
+  line-height: 1.7;
+  font-size: 14px;
+  margin: 0;
+}
+
+.agriculture-contact-btn {
+  flex-shrink: 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1000px) {
+  .agriculture-solutions-grid,
+  .agriculture-why-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .agriculture-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .agriculture-section,
+  .agriculture-solutions-section,
+  .agriculture-why-section {
+    padding: 48px 5%;
+  }
+
+  .agriculture-hero,
+  .agriculture-hero-overlay {
+    min-height: 410px;
+  }
+
+  .agriculture-hero-overlay {
+    padding: 45px 6%;
+    background: rgba(8, 27, 52, 0.82);
+  }
+
+  .agriculture-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .agriculture-category-image {
+    height: 155px;
+  }
+
+  .agriculture-category-info {
+    padding: 14px;
+  }
+
+  .agriculture-category-info h3 {
+    font-size: 16px;
+  }
+
+  .agriculture-category-info p {
+    font-size: 12px;
+  }
+
+  .agriculture-product-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .agriculture-contact-section {
+    margin: 35px 5%;
+    padding: 28px 22px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 430px) {
+  .agriculture-category-grid,
+  .agriculture-solutions-grid,
+  .agriculture-product-grid,
+  .agriculture-why-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .agriculture-hero-content h1 {
+    font-size: 34px;
+  }
+
+  .agriculture-hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .agriculture-contact-section h2 {
+    font-size: 22px;
+  }
+}
