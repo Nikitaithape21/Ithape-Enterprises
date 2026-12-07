@@ -42,11 +42,40 @@ function Signup() {
       return;
     }
 
-    // Frontend demonstration only.
-    // Connect to the Spring Boot registration API later.
-    setError(
-      "Registration API is not connected yet. Backend integration is required to create your account."
-    );
+    try {
+      const registeredUsers = JSON.parse(
+        localStorage.getItem("ithape_registered_users") || "[]"
+      );
+
+      const existingUser = registeredUsers.find(
+        (user) => user.mobileNumber === formData.mobileNumber
+      );
+
+      if (existingUser) {
+        setError("This mobile number is already registered. Please login.");
+        return;
+      }
+
+      const newUser = {
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        mobileNumber: formData.mobileNumber,
+        password: formData.password,
+      };
+
+      registeredUsers.push(newUser);
+
+      localStorage.setItem(
+        "ithape_registered_users",
+        JSON.stringify(registeredUsers)
+      );
+
+      alert("Registration successful! Please login.");
+
+      navigate("/login");
+    } catch (err) {
+      setError("Unable to register. Please try again.");
+    }
   };
 
   return (
