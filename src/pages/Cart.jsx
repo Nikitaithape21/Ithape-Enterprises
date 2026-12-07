@@ -1,12 +1,13 @@
 
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import "../CSS/Cart.css";
 import CartItem from "../components/CartItem";
 
 function Cart() {
   const [cartItems, setCartItems] = useState([]);
+  const navigate = useNavigate();
 
   // LOAD CART FROM LOCAL STORAGE
   useEffect(() => {
@@ -18,6 +19,17 @@ function Cart() {
   const updateCart = (updatedItems) => {
     setCartItems(updatedItems);
     localStorage.setItem("cart", JSON.stringify(updatedItems));
+  };
+
+  const checkUserLoggedIn = () => {
+    const user = localStorage.getItem("user");
+    if (user) {
+      // User is logged in, proceed to checkout
+      navigate("/checkout");
+    } else {
+      // User is not logged in, redirect to login page
+      navigate("/login");
+    }
   };
 
   // INCREASE QUANTITY
@@ -132,12 +144,12 @@ function Cart() {
 
               <div className="cart-summary-actions">
 
-                <Link
-                  to="/checkout"
+                <button
+                  onClick={() => checkUserLoggedIn()}
                   className="checkout-btn"
                 >
                   Proceed to Checkout →
-                </Link>
+                </button>
 
                 <Link
                   to="/products"
