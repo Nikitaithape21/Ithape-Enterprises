@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 // Main Pages
 import Home from "../pages/Home";
@@ -47,9 +47,24 @@ import OrderSuccess from "../pages/OrderSuccess";
 // Not Found
 import NotFound from "../pages/NotFound";
 
+// Check login status
+const isLoggedIn = () => {
+  return Boolean(localStorage.getItem("token"));
+};
+
+// Protected Route
+function ProtectedRoute({ children }) {
+  if (!isLoggedIn()) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
 function AppRoutes() {
   return (
     <Routes>
+
       {/* Main Pages */}
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
@@ -60,43 +75,24 @@ function AppRoutes() {
 
       {/* Dedicated Category Homepages */}
       <Route path="/categories/paints" element={<PaintsHome />} />
+      <Route path="/categories/electronics" element={<ElectronicsHome />} />
+      <Route path="/categories/agriculture" element={<AgricultureHome />} />
+      <Route path="/categories/water-pumps" element={<WaterPumpsHome />} />
+      <Route path="/categories/plumbing" element={<PlumbingHome />} />
 
-      <Route
-        path="/categories/electronics"
-        element={<ElectronicsHome />}
-      />
-
-      <Route
-        path="/categories/agriculture"
-        element={<AgricultureHome />}
-      />
-
-      <Route
-        path="/categories/water-pumps"
-        element={<WaterPumpsHome />}
-      />
-
-      <Route
-        path="/categories/plumbing"
-        element={<PlumbingHome />}
-      />
-
-      {/* Other Category Homepages */}
-      <Route
-        path="/categories/:categoryId"
-        element={<CategoryDetails />}
-      />
-
-      {/* Category Products */}
+      {/* Category Details */}
       <Route
         path="/categories/:categoryId/products"
         element={<CategoryDetails />}
       />
 
-      {/* All Products */}
-      <Route path="/products" element={<Products />} />
+      <Route
+        path="/categories/:categoryId"
+        element={<CategoryDetails />}
+      />
 
-      {/* Product Details */}
+      {/* Products */}
+      <Route path="/products" element={<Products />} />
       <Route
         path="/products/:productId"
         element={<ProductDetails />}
@@ -116,24 +112,77 @@ function AppRoutes() {
         element={<ForgotPassword />}
       />
 
-      {/* Account */}
-      <Route path="/my-account" element={<MyAccount />} />
-      <Route path="/my-profile" element={<MyProfile />} />
-      <Route path="/addresses" element={<Addresses />} />
-      <Route path="/my-orders" element={<MyOrders />} />
+      {/* Protected Account Pages */}
       <Route
-        path="/order-details/:id"
-        element={<OrderDetails />}
+        path="/my-account"
+        element={
+          <ProtectedRoute>
+            <MyAccount />
+          </ProtectedRoute>
+        }
       />
 
-      {/* Shopping */}
+      <Route
+        path="/my-profile"
+        element={
+          <ProtectedRoute>
+            <MyProfile />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/addresses"
+        element={
+          <ProtectedRoute>
+            <Addresses />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/my-orders"
+        element={
+          <ProtectedRoute>
+            <MyOrders />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/order-details/:id"
+        element={
+          <ProtectedRoute>
+            <OrderDetails />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Shopping Pages */}
       <Route path="/cart" element={<Cart />} />
       <Route path="/wishlist" element={<Wishlist />} />
-      <Route path="/checkout" element={<Checkout />} />
-      <Route path="/order-success" element={<OrderSuccess />} />
+
+      <Route
+        path="/checkout"
+        element={
+          <ProtectedRoute>
+            <Checkout />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/order-success"
+        element={
+          <ProtectedRoute>
+            <OrderSuccess />
+          </ProtectedRoute>
+        }
+      />
 
       {/* Invalid Routes */}
       <Route path="*" element={<NotFound />} />
+
     </Routes>
   );
 }

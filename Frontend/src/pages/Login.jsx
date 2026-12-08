@@ -1,78 +1,76 @@
 
 import React, { useState } from "react";
-import { useLocation, useNavigate, Link } from "react-router-dom";
-import { authService } from "../services/apiService";
-import "../CSS/Auth.css";
+import "../CSS/auth.css";
+
+const API_URL = "http://localhost:8080/api/auth";
 
 function Login() {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const [formData, setFormData] = useState({
-    mobileNumber: "",
-    password: "",
-  });
-
-  const [message, setMessage] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [success, setSuccess] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-
-    setMessage("");
-  };
-
-  const handleSubmit = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    if (!/^[6-9]\d{9}$/.test(formData.mobileNumber)) {
+    setMessage("");
+    setSuccess(false);
+
+    if (!/^[6-9]\d{9}$/.test(mobileNumber)) {
       setMessage("Please enter a valid 10-digit mobile number.");
       return;
     }
 
-    if (!formData.password.trim()) {
+    if (!password.trim()) {
       setMessage("Please enter your password.");
       return;
     }
 
-    try {
-      setLoading(true);
-      setMessage("");
+    setLoading(true);
 
-      // Call Spring Boot JWT login API
-      const response = await authService.login({
-        mobileNumber: formData.mobileNumber,
-        password: formData.password,
+    try {
+      const result = await fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          mobileNumber,
+          password,
+        }),
       });
 
-      // Save authenticated user details
-      const userData = {
-        userId: response.userId,
-        fullName: response.fullName,
-        name: response.fullName,
-        mobileNumber: response.mobileNumber,
-        role: response.role,
-      };
+      const response = await result.json();
 
-      localStorage.setItem("user", JSON.stringify(userData));
+      if (!result.ok) {
+        throw new Error(
+          response.message || "Invalid mobile number or password."
+        );
+      }
 
-      // Token is already saved by authService.login()
-      const redirectTo = location.state?.from || "/my-account";
+      if (!response.token) {
+        throw new Error("Authentication token was not received.");
+      }
 
-      navigate(redirectTo, { replace: true });
+      // Store JWT token
+      localStorage.setItem("token", response.token);
+
+      // Store logged-in user details
+      localStorage.setItem("user", JSON.stringify(response));
+
+      setSuccess(true);
+      setMessage("Login successful! Redirecting...");
+
+      // Redirect after successful login
+      setTimeout(() => {
+        window.location.href = "/my-account";
+      }, 700);
 
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.response?.data?.error ||
-        "Invalid mobile number or password. Please try again.";
-
-      setMessage(errorMessage);
-
+      setSuccess(false);
+      setMessage(error.message || "Unable to connect to server.");
     } finally {
       setLoading(false);
     }
@@ -81,7 +79,11 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="login-brand-icon">IE</div>
+
+        {/* Brand */}
+        <div className="login-brand-icon">
+          I
+        </div>
 
         <span className="login-welcome-label">
           ITHAPE ENTERPRISES
@@ -90,37 +92,47 @@ function Login() {
         <h2>Welcome Back!</h2>
 
         <p className="login-subtitle">
-          Sign in to access your account and continue shopping.
+          Login to access your account and explore our products.
         </p>
 
-        <form onSubmit={handleSubmit}>
+        {/* Login Form */}
+        <form onSubmit={handleLogin}>
+
+          {/* Mobile Number */}
           <div className="login-form-group">
-            <label htmlFor="mobileNumber">Mobile Number</label>
+            <label htmlFor="mobileNumber">
+              Mobile Number
+            </label>
 
             <input
               id="mobileNumber"
               type="tel"
-              name="mobileNumber"
+              value={mobileNumber}
+              onChange={(e) =>
+                setMobileNumber(
+                  e.target.value.replace(/\D/g, "").slice(0, 10)
+                )
+              }
               placeholder="Enter your 10-digit mobile number"
-              value={formData.mobileNumber}
-              onChange={handleChange}
-              maxLength="10"
+              maxLength={10}
               autoComplete="tel"
               required
             />
           </div>
 
+          {/* Password */}
           <div className="login-form-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">
+              Password
+            </label>
 
             <div className="login-password-wrapper">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                name="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                value={formData.password}
-                onChange={handleChange}
                 autoComplete="current-password"
                 required
               />
@@ -130,46 +142,57 @@ function Login() {
                 className="login-password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
               >
-                {showPassword ? "Hide" : "Show"}
+                {showPassword ? "HIDE" : "SHOW"}
               </button>
             </div>
           </div>
 
+          {/* Forgot Password */}
           <div className="auth-forgot">
-            <Link to="/forgot-password">
+            <a href="/forgot-password">
               Forgot Password?
-            </Link>
+            </a>
           </div>
 
+          {/* Message */}
           {message && (
-            <p className="auth-message">{message}</p>
+            <p
+              className={`auth-message ${
+                success ? "auth-success" : ""
+              }`}
+              role="alert"
+            >
+              {message}
+            </p>
           )}
 
+          {/* Login Button */}
           <button
             type="submit"
             className="auth-submit"
             disabled={loading}
           >
-            {loading ? "Signing In..." : "Login to Your Account →"}
+            {loading ? "Logging in..." : "Login to Account"}
           </button>
+
         </form>
 
+        {/* Divider */}
         <div className="login-divider">
           <span>NEW TO ITHAPE ENTERPRISES?</span>
         </div>
 
-        <p className="auth-switch">
+        {/* Signup Link */}
+        <div className="auth-switch">
           Don't have an account?{" "}
-          <Link to="/signup">Create Account</Link>
-        </p>
+          <a href="/signup">Create Account</a>
+        </div>
 
-        <button
-          type="button"
-          className="auth-back"
-          onClick={() => navigate("/")}
-        >
-          ← Back to Home
-        </button>
+        {/* Back Home */}
+        <div className="auth-back">
+          <a href="/">← Back to Home</a>
+        </div>
+
       </div>
     </div>
   );

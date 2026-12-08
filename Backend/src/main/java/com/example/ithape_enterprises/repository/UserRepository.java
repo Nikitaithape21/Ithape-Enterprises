@@ -1,11 +1,12 @@
 
 package com.example.ithape_enterprises.repository;
 
-import com.example.ithape_enterprises.entity.User;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import com.example.ithape_enterprises.entity.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {

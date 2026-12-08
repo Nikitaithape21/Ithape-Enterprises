@@ -1,8 +1,15 @@
 
 package com.example.ithape_enterprises.entity;
 
-import jakarta.persistence.*;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "users")
@@ -25,12 +32,24 @@ public class User {
     @Column(nullable = false, length = 20)
     private String role = "USER";
 
-    @Column(name = "created_at", nullable = false)
+    @Column(length = 500)
+    private String address;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     public User() {
     }
 
+    @PreUpdate
+    public void updateTimestamp() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    // ID
     public Long getId() {
         return id;
     }
@@ -39,6 +58,7 @@ public class User {
         this.id = id;
     }
 
+    // Full Name
     public String getFullName() {
         return fullName;
     }
@@ -47,6 +67,7 @@ public class User {
         this.fullName = fullName;
     }
 
+    // Mobile Number
     public String getMobileNumber() {
         return mobileNumber;
     }
@@ -55,6 +76,7 @@ public class User {
         this.mobileNumber = mobileNumber;
     }
 
+    // Password
     public String getPassword() {
         return password;
     }
@@ -63,6 +85,7 @@ public class User {
         this.password = password;
     }
 
+    // Role
     public String getRole() {
         return role;
     }
@@ -71,11 +94,30 @@ public class User {
         this.role = role;
     }
 
+    // Address
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    // Created At
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    // Updated At
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

@@ -41,26 +41,39 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        String token = authHeader.substring(7);
+        String token = authHeader.substring(7).trim();
+
+        if (token.isEmpty()) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                    "Missing JWT token");
+            return;
+        }
 
         try {
             String mobileNumber = jwtService.extractMobileNumber(token);
             String role = jwtService.extractRole(token);
 
-            if (mobileNumber != null
-                    && role != null
-                    && SecurityContextHolder.getContext().getAuthentication() == null
-                    && jwtService.isTokenValid(token, mobileNumber)) {
+            if (mobileNumber == null || role == null
+                    || !jwtService.isTokenValid(token, mobileNumber)) {
 
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        mobileNumber,
-                        null,
-                        List.of(
-                                new SimpleGrantedAuthority("ROLE_" + role)));
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                        "Invalid or expired JWT token");
+                return;
+            }
+
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
+
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                mobileNumber,
+                                null,
+                                List.of(new SimpleGrantedAuthority("ROLE_" + role))
+                        );
 
                 authentication.setDetails(
                         new WebAuthenticationDetailsSource()
-                                .buildDetails(request));
+                                .buildDetails(request)
+                );
 
                 SecurityContextHolder.getContext()
                         .setAuthentication(authentication);
@@ -68,6 +81,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         } catch (JwtException | IllegalArgumentException exception) {
             SecurityContextHolder.clearContext();
+
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                    "Invalid or expired JWT token");
+            return;
         }
 
         filterChain.doFilter(request, response);

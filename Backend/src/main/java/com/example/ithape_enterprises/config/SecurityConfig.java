@@ -3,8 +3,6 @@ package com.example.ithape_enterprises.config;
 
 import java.util.List;
 
-import com.example.ithape_enterprises.security.JwtAuthenticationFilter;
-
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +17,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.example.ithape_enterprises.security.JwtAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
@@ -35,7 +35,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // CORS configuration for React frontend
+    // CORS configuration
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
@@ -100,15 +100,20 @@ public class SecurityConfig {
                     .requestMatchers(
                             "/",
                             "/error",
-                            "/api/health",
-                            "/api/auth/**"
+                            "/api/health"
                     ).permitAll()
 
-                    // Other APIs require authentication
+                    // Registration and Login are public
+                    .requestMatchers(
+                            HttpMethod.POST,
+                            "/api/auth/register",
+                            "/api/auth/login"
+                    ).permitAll()
+
+                    // All other APIs require JWT authentication
                     .anyRequest().authenticated()
             )
 
-            // Register JWT filter
             .addFilterBefore(
                     jwtAuthenticationFilter,
                     UsernamePasswordAuthenticationFilter.class

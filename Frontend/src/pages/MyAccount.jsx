@@ -1,27 +1,81 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import "../CSS/Account.css";
 
 function MyAccount() {
   const navigate = useNavigate();
 
-  const [user] = useState(() => {
+  const [user, setUser] = useState(() => {
     try {
-      const savedUser = JSON.parse(
-        localStorage.getItem("user") || "null"
-      );
-
-      const token = localStorage.getItem("token");
-
-      return savedUser && token ? savedUser : null;
+      return JSON.parse(localStorage.getItem("user") || "null");
     } catch {
       return null;
     }
   });
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const token = localStorage.getItem("token");
+
+  // Fetch latest user profile from Spring Boot API
+  const fetchUserProfile = async () => {
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(
+        "http://localhost:8080/api/auth/me",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        setUser(null);
+        navigate("/login", {
+          replace: true,
+          state: { from: "/my-account" },
+        });
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error("Unable to load your account details.");
+      }
+
+      const profile = await response.json();
+
+      // Update local user information
+      setUser(profile);
+      localStorage.setItem("user", JSON.stringify(profile));
+
+    } catch (err) {
+      console.error("Profile API Error:", err);
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
+
   // Redirect if user is not authenticated
-  if (!user) {
+  if (!token) {
     return (
       <Navigate
         to="/login"
@@ -31,15 +85,43 @@ function MyAccount() {
     );
   }
 
-  // Get customer details
+  // Loading state
+  if (loading) {
+    return (
+      <div className="account-page">
+        <div className="account-container">
+          <p>Loading your account details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error && !user) {
+    return (
+      <div className="account-page">
+        <div className="account-container">
+          <h2>Unable to load your account</h2>
+          <p>{error}</p>
+
+          <button
+            type="button"
+            onClick={fetchUserProfile}
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const customerName =
-    user.fullName ||
-    user.name ||
-    user.firstName ||
-    user.first_name ||
+    user?.fullName ||
+    user?.name ||
+    user?.firstName ||
     "Customer";
 
-  const mobileNumber = user.mobileNumber || "";
+  const mobileNumber = user?.mobileNumber || "";
 
   const firstLetter = customerName.charAt(0).toUpperCase();
 
