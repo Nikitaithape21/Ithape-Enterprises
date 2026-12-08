@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { authService } from "../services/apiService";
 import "../CSS/Auth.css";
 
 function Signup() {
@@ -15,6 +16,7 @@ function Signup() {
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -24,8 +26,13 @@ function Signup() {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!formData.firstName.trim() || !formData.lastName.trim()) {
+      setError("Please enter your first and last name.");
+      return;
+    }
 
     if (!/^[6-9]\d{9}$/.test(formData.mobileNumber)) {
       setError("Please enter a valid 10-digit mobile number.");
@@ -43,38 +50,32 @@ function Signup() {
     }
 
     try {
-      const registeredUsers = JSON.parse(
-        localStorage.getItem("ithape_registered_users") || "[]"
-      );
+      setLoading(true);
+      setError("");
 
-      const existingUser = registeredUsers.find(
-        (user) => user.mobileNumber === formData.mobileNumber
-      );
+      const fullName = `${formData.firstName.trim()} ${formData.lastName.trim()}`;
 
-      if (existingUser) {
-        setError("This mobile number is already registered. Please login.");
-        return;
-      }
-
-      const newUser = {
-        firstName: formData.firstName.trim(),
-        lastName: formData.lastName.trim(),
+      const response = await authService.register({
+        fullName,
         mobileNumber: formData.mobileNumber,
         password: formData.password,
-      };
+      });
 
-      registeredUsers.push(newUser);
+      console.log(response.message)
 
-      localStorage.setItem(
-        "ithape_registered_users",
-        JSON.stringify(registeredUsers)
-      );
+      alert(response.message || "Registration successful! Please login.");
 
-      alert("Registration successful! Please login.");
+      navigate("/login", { replace: true });
 
-      navigate("/login");
     } catch (err) {
-      setError("Unable to register. Please try again.");
+      const errorMessage =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        "Unable to register. Please try again.";
+
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -98,6 +99,7 @@ function Signup() {
                 placeholder="First name"
                 value={formData.firstName}
                 onChange={handleChange}
+                autoComplete="given-name"
                 required
               />
             </div>
@@ -111,6 +113,7 @@ function Signup() {
                 placeholder="Last name"
                 value={formData.lastName}
                 onChange={handleChange}
+                autoComplete="family-name"
                 required
               />
             </div>
@@ -126,6 +129,7 @@ function Signup() {
               value={formData.mobileNumber}
               onChange={handleChange}
               maxLength={10}
+              autoComplete="tel"
               required
             />
           </div>
@@ -139,6 +143,7 @@ function Signup() {
               placeholder="Minimum 8 characters"
               value={formData.password}
               onChange={handleChange}
+              autoComplete="new-password"
               required
             />
           </div>
@@ -152,14 +157,19 @@ function Signup() {
               placeholder="Re-enter your password"
               value={formData.confirmPassword}
               onChange={handleChange}
+              autoComplete="new-password"
               required
             />
           </div>
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button type="submit" className="auth-submit">
-            Create Account
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 

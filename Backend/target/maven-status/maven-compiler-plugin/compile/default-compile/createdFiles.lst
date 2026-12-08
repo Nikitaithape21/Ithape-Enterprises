@@ -1,0 +1,12 @@
+com\example\ithape_enterprises\dto\LoginRequest.class
+com\example\ithape_enterprises\controller\AuthController.class
+com\example\ithape_enterprises\entity\User.class
+com\example\ithape_enterprises\security\JwtService.class
+com\example\ithape_enterprises\config\SecurityConfig.class
+com\example\ithape_enterprises\dto\RegistrationRequest.class
+com\example\ithape_enterprises\exception\GlobalExceptionHandler.class
+com\example\ithape_enterprises\repository\UserRepository.class
+com\example\ithape_enterprises\security\JwtAuthenticationFilter.class
+com\example\ithape_enterprises\service\AuthService.class
+com\example\ithape_enterprises\dto\AuthResponse.class
+com\example\ithape_enterprises\IthapeEnterprisesApplication.class

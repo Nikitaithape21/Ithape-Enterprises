@@ -6,16 +6,21 @@ import "../CSS/Account.css";
 function MyAccount() {
   const navigate = useNavigate();
 
-  // CHECK LOGIN SESSION
   const [user] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("user") || "null");
+      const savedUser = JSON.parse(
+        localStorage.getItem("user") || "null"
+      );
+
+      const token = localStorage.getItem("token");
+
+      return savedUser && token ? savedUser : null;
     } catch {
       return null;
     }
   });
 
-  // REDIRECT IF NOT LOGGED IN
+  // Redirect if user is not authenticated
   if (!user) {
     return (
       <Navigate
@@ -26,15 +31,19 @@ function MyAccount() {
     );
   }
 
+  // Get customer details
   const customerName =
+    user.fullName ||
+    user.name ||
     user.firstName ||
     user.first_name ||
-    user.name ||
-    user.fullName ||
     "Customer";
+
+  const mobileNumber = user.mobileNumber || "";
 
   const firstLetter = customerName.charAt(0).toUpperCase();
 
+  // Account dashboard cards
   const accountCards = [
     {
       title: "My Profile",
@@ -66,9 +75,11 @@ function MyAccount() {
     },
   ];
 
-  // LOGOUT
+  // Logout
   const handleLogout = () => {
+    localStorage.removeItem("token");
     localStorage.removeItem("user");
+
     navigate("/login", { replace: true });
   };
 
@@ -78,7 +89,6 @@ function MyAccount() {
 
         {/* WELCOME BANNER */}
         <section className="account-welcome">
-
           <div className="account-welcome-content">
             <span className="account-welcome-label">
               ITHAPE ENTERPRISES
@@ -91,6 +101,12 @@ function MyAccount() {
               Manage your profile, orders and saved addresses
               all in one place.
             </p>
+
+            {mobileNumber && (
+              <p className="account-mobile-number">
+                Mobile: {mobileNumber}
+              </p>
+            )}
           </div>
 
           <div className="account-avatar">
@@ -100,7 +116,6 @@ function MyAccount() {
           <div className="account-welcome-decoration">
             IE
           </div>
-
         </section>
 
         {/* ACCOUNT HEADING */}
@@ -121,7 +136,6 @@ function MyAccount() {
 
         {/* ACCOUNT CARDS */}
         <section className="account-dashboard">
-
           {accountCards.map((card) => (
             <Link
               to={card.link}
@@ -133,7 +147,9 @@ function MyAccount() {
                   {card.icon}
                 </div>
 
-                <span className="account-card-arrow">↗</span>
+                <span className="account-card-arrow">
+                  ↗
+                </span>
               </div>
 
               <div className="account-card-content">
@@ -147,12 +163,10 @@ function MyAccount() {
               </div>
             </Link>
           ))}
-
         </section>
 
         {/* HELP SECTION */}
         <section className="account-help">
-
           <div className="account-help-icon">
             🎧
           </div>
@@ -169,7 +183,6 @@ function MyAccount() {
           <Link to="/contact" className="account-help-btn">
             Contact Us →
           </Link>
-
         </section>
 
       </div>

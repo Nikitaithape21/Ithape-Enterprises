@@ -1,3 +1,4 @@
+
 package com.example.ithape_enterprises.dto;
 
 public class AuthResponse {
@@ -7,17 +8,25 @@ public class AuthResponse {
     private String fullName;
     private String mobileNumber;
     private String role;
+    private String token;
 
     public AuthResponse() {
     }
 
-    public AuthResponse(String message, Long userId, String fullName,
-                        String mobileNumber, String role) {
+    public AuthResponse(
+            String message,
+            Long userId,
+            String fullName,
+            String mobileNumber,
+            String role,
+            String token) {
+
         this.message = message;
         this.userId = userId;
         this.fullName = fullName;
         this.mobileNumber = mobileNumber;
         this.role = role;
+        this.token = token;
     }
 
     public String getMessage() {
@@ -58,5 +67,13 @@ public class AuthResponse {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
     }
 }

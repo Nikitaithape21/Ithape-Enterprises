@@ -6,6 +6,7 @@ import com.example.ithape_enterprises.dto.LoginRequest;
 import com.example.ithape_enterprises.dto.RegistrationRequest;
 import com.example.ithape_enterprises.entity.User;
 import com.example.ithape_enterprises.repository.UserRepository;
+import com.example.ithape_enterprises.security.JwtService;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,12 +17,15 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public AuthService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional
@@ -41,12 +45,18 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
+        String token = jwtService.generateToken(
+                savedUser.getMobileNumber(),
+                savedUser.getRole()
+        );
+
         return new AuthResponse(
                 "Registration successful",
                 savedUser.getId(),
                 savedUser.getFullName(),
                 savedUser.getMobileNumber(),
-                savedUser.getRole()
+                savedUser.getRole(),
+                token
         );
     }
 
@@ -63,18 +73,23 @@ public class AuthService {
         if (!passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword())) {
-
             throw new IllegalArgumentException(
                     "Invalid mobile number or password"
             );
         }
+
+        String token = jwtService.generateToken(
+                user.getMobileNumber(),
+                user.getRole()
+        );
 
         return new AuthResponse(
                 "Login successful",
                 user.getId(),
                 user.getFullName(),
                 user.getMobileNumber(),
-                user.getRole()
+                user.getRole(),
+                token
         );
     }
 }

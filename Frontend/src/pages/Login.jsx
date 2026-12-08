@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
+import { authService } from "../services/apiService";
 import "../CSS/Auth.css";
 
 function Login() {
@@ -14,6 +15,7 @@ function Login() {
 
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -24,7 +26,7 @@ function Login() {
     setMessage("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!/^[6-9]\d{9}$/.test(formData.mobileNumber)) {
@@ -38,36 +40,41 @@ function Login() {
     }
 
     try {
-      const registeredUsers = JSON.parse(
-        localStorage.getItem("ithape_registered_users") || "[]"
-      );
+      setLoading(true);
+      setMessage("");
 
-      const existingUser = registeredUsers.find(
-        (user) =>
-          user.mobileNumber === formData.mobileNumber &&
-          user.password === formData.password
-      );
+      // Call Spring Boot JWT login API
+      const response = await authService.login({
+        mobileNumber: formData.mobileNumber,
+        password: formData.password,
+      });
 
-      if (!existingUser) {
-        setMessage("Invalid mobile number or password. Please try again.");
-        return;
-      }
-
+      // Save authenticated user details
       const userData = {
-        firstName: existingUser.firstName,
-        lastName: existingUser.lastName,
-        name: existingUser.firstName,
-        fullName: `${existingUser.firstName} ${existingUser.lastName}`.trim(),
-        mobileNumber: existingUser.mobileNumber,
+        userId: response.userId,
+        fullName: response.fullName,
+        name: response.fullName,
+        mobileNumber: response.mobileNumber,
+        role: response.role,
       };
 
       localStorage.setItem("user", JSON.stringify(userData));
 
+      // Token is already saved by authService.login()
       const redirectTo = location.state?.from || "/my-account";
 
       navigate(redirectTo, { replace: true });
-    } catch (err) {
-      setMessage("Unable to login. Please try again.");
+
+    } catch (error) {
+      const errorMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Invalid mobile number or password. Please try again.";
+
+      setMessage(errorMessage);
+
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -138,8 +145,12 @@ function Login() {
             <p className="auth-message">{message}</p>
           )}
 
-          <button type="submit" className="auth-submit">
-            Login to Your Account →
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
+            {loading ? "Signing In..." : "Login to Your Account →"}
           </button>
         </form>
 
