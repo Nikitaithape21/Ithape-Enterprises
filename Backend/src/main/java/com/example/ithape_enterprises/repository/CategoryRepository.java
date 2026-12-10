@@ -1,12 +1,12 @@
 
 package com.example.ithape_enterprises.repository;
 
-import com.example.ithape_enterprises.entity.Category;
+import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
-import java.util.Optional;
+import com.example.ithape_enterprises.entity.Category;
 
 public interface CategoryRepository extends JpaRepository<Category, Long> {
 
@@ -24,6 +24,9 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     // Find active category by slug
     Optional<Category> findBySlugAndDeletedFalseAndActiveTrue(String slug);
+
+    // Count active and non-deleted categories for admin dashboard
+    long countByDeletedFalseAndActiveTrue();
 
     // Check slug uniqueness
     boolean existsBySlug(String slug);

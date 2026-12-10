@@ -21,7 +21,12 @@ const api = axios.create({
 // ========================================
 api.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem("token");
+        const isAdminRequest =
+            config.url?.startsWith("/admin/");
+
+        const token = isAdminRequest
+            ? localStorage.getItem("adminToken")
+            : localStorage.getItem("token");
 
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
@@ -41,29 +46,45 @@ api.interceptors.response.use(
     (error) => {
         if (error.response) {
             const status = error.response.status;
+            const url = error.config?.url || "";
 
             console.error("API Error:", {
                 status,
                 message: error.response.data,
             });
 
-            // Handle expired or invalid JWT
-            if (
-                status === 401 &&
-                !error.config?.url?.includes("/auth/login") &&
-                !error.config?.url?.includes("/auth/register")
-            ) {
-                localStorage.removeItem("token");
-                localStorage.removeItem("user");
+            const isAdminRequest =
+                url.startsWith("/admin/");
 
-                window.location.href = "/login";
+            const isPublicAuthRequest =
+                url.includes("/auth/login") ||
+                url.includes("/auth/register") ||
+                url.includes("/auth/send-otp") ||
+                url.includes("/auth/verify-otp");
+
+            if (status === 401 && !isPublicAuthRequest) {
+                if (isAdminRequest) {
+                    localStorage.removeItem("adminToken");
+                    localStorage.removeItem("adminUser");
+
+                    window.location.href = "/admin/login";
+                } else {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("user");
+
+                    window.location.href = "/login";
+                }
             }
 
             if (status === 403) {
-                console.error("Access denied. You do not have permission.");
+                console.error(
+                    "Access denied. You do not have permission."
+                );
             }
         } else if (error.request) {
-            console.error("Network Error: Backend server is not responding.");
+            console.error(
+                "Network Error: Backend server is not responding."
+            );
         } else {
             console.error("Request Error:", error.message);
         }
@@ -73,19 +94,29 @@ api.interceptors.response.use(
 );
 
 // ========================================
-// AUTHENTICATION APIs
+// CUSTOMER AUTHENTICATION APIs
 // ========================================
 export const authService = {
     register: async (userData) => {
-        const response = await api.post("/auth/register", userData);
+        const response = await api.post(
+            "/auth/register",
+            userData
+        );
+
         return response.data;
     },
 
     login: async (loginData) => {
-        const response = await api.post("/auth/login", loginData);
+        const response = await api.post(
+            "/auth/login",
+            loginData
+        );
 
         if (response.data.token) {
-            localStorage.setItem("token", response.data.token);
+            localStorage.setItem(
+                "token",
+                response.data.token
+            );
         }
 
         if (response.data.user) {
@@ -104,7 +135,11 @@ export const authService = {
     },
 
     updateProfile: async (userData) => {
-        const response = await api.put("/auth/profile", userData);
+        const response = await api.put(
+            "/auth/profile",
+            userData
+        );
+
         return response.data;
     },
 
@@ -115,31 +150,166 @@ export const authService = {
 };
 
 // ========================================
-// PRODUCT APIs
+// OTP APIs
+// ========================================
+export const otpService = {
+    sendOtp: async (mobileNumber) => {
+        const response = await api.post(
+            "/auth/send-otp",
+            { mobileNumber }
+        );
+
+        return response.data;
+    },
+
+    verifyOtp: async (mobileNumber, otp) => {
+        const response = await api.post(
+            "/auth/verify-otp",
+            { mobileNumber, otp }
+        );
+
+        return response.data;
+    },
+};
+
+// ========================================
+// ADMIN AUTHENTICATION APIs
+// ========================================
+export const adminAuthService = {
+    login: async (loginData) => {
+        const response = await api.post(
+            "/admin/auth/login",
+            loginData
+        );
+
+        if (response.data.token) {
+            localStorage.setItem(
+                "adminToken",
+                response.data.token
+            );
+        }
+
+        if (response.data.user) {
+            localStorage.setItem(
+                "adminUser",
+                JSON.stringify(response.data.user)
+            );
+        }
+
+        return response.data;
+    },
+
+    logout: () => {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminUser");
+    },
+};
+
+// ========================================
+// PUBLIC PRODUCT APIs
 // ========================================
 export const productService = {
-    getAll: async () => {
-        const response = await api.get("/products");
+    getAll: async (params = {}) => {
+        const response = await api.get(
+            "/products",
+            { params }
+        );
+
         return response.data;
     },
 
     getById: async (id) => {
-        const response = await api.get(`/products/${id}`);
+        const response = await api.get(
+            `/products/${id}`
+        );
+
         return response.data;
     },
 
     getBySlug: async (slug) => {
-        const response = await api.get(`/products/slug/${slug}`);
+        const response = await api.get(
+            `/products/slug/${slug}`
+        );
+
         return response.data;
     },
 
     getByCategory: async (categoryId) => {
-        const response = await api.get(`/products/category/${categoryId}`);
+        const response = await api.get(
+            `/products/category/${categoryId}`
+        );
+
         return response.data;
     },
 
-    search: async (params) => {
-        const response = await api.get("/products/search", { params });
+    search: async (params = {}) => {
+        const response = await api.get(
+            "/products/search",
+            { params }
+        );
+
+        return response.data;
+    },
+};
+
+// ========================================
+// ADMIN PRODUCT APIs
+// ========================================
+export const adminProductService = {
+    create: async (productData) => {
+        const response = await api.post(
+            "/admin/products",
+            productData
+        );
+
+        return response.data;
+    },
+
+    getAll: async () => {
+        const response = await api.get(
+            "/admin/products"
+        );
+
+        return response.data;
+    },
+
+    getLowStock: async (threshold = 5) => {
+        const response = await api.get(
+            "/admin/products/low-stock",
+            {
+                params: { threshold },
+            }
+        );
+
+        return response.data;
+    },
+
+    update: async (id, productData) => {
+        const response = await api.put(
+            `/admin/products/${id}`,
+            productData
+        );
+
+        return response.data;
+    },
+
+    updateStatus: async (id, active) => {
+        const response = await api.patch(
+            `/admin/products/${id}/status`,
+            null,
+            {
+                params: { active },
+            }
+        );
+
+        return response.data;
+    },
+
+    delete: async (id) => {
+        const response = await api.delete(
+            `/admin/products/${id}`
+        );
+
         return response.data;
     },
 };
@@ -154,12 +324,18 @@ export const categoryService = {
     },
 
     getById: async (id) => {
-        const response = await api.get(`/categories/${id}`);
+        const response = await api.get(
+            `/categories/${id}`
+        );
+
         return response.data;
     },
 
     getBySlug: async (slug) => {
-        const response = await api.get(`/categories/slug/${slug}`);
+        const response = await api.get(
+            `/categories/slug/${slug}`
+        );
+
         return response.data;
     },
 };
@@ -169,15 +345,16 @@ export const categoryService = {
 // ========================================
 export const cartService = {
     getCart: async () => {
-        const response = await api.get("/cart/");
+        const response = await api.get("/cart");
         return response.data;
     },
 
     addItem: async (productId, quantity = 1) => {
-        const response = await api.post("/cart/items", {
-            productId,
-            quantity,
-        });
+        const response = await api.post(
+            "/cart/items",
+            { productId, quantity }
+        );
+
         return response.data;
     },
 
@@ -185,13 +362,19 @@ export const cartService = {
         const response = await api.put(
             `/cart/items/${itemId}`,
             null,
-            { params: { quantity } }
+            {
+                params: { quantity },
+            }
         );
+
         return response.data;
     },
 
     removeItem: async (itemId) => {
-        const response = await api.delete(`/cart/items/${itemId}`);
+        const response = await api.delete(
+            `/cart/items/${itemId}`
+        );
+
         return response.data;
     },
 
@@ -211,17 +394,26 @@ export const wishlistService = {
     },
 
     addItem: async (productId) => {
-        const response = await api.post(`/wishlist/items/${productId}`);
+        const response = await api.post(
+            `/wishlist/items/${productId}`
+        );
+
         return response.data;
     },
 
     removeItem: async (itemId) => {
-        const response = await api.delete(`/wishlist/items/${itemId}`);
+        const response = await api.delete(
+            `/wishlist/items/${itemId}`
+        );
+
         return response.data;
     },
 
     clearWishlist: async () => {
-        const response = await api.delete("/wishlist/clear");
+        const response = await api.delete(
+            "/wishlist/clear"
+        );
+
         return response.data;
     },
 };
@@ -236,52 +428,136 @@ export const addressService = {
     },
 
     getById: async (id) => {
-        const response = await api.get(`/addresses/${id}`);
+        const response = await api.get(
+            `/addresses/${id}`
+        );
+
         return response.data;
     },
 
     create: async (addressData) => {
-        const response = await api.post("/addresses", addressData);
+        const response = await api.post(
+            "/addresses",
+            addressData
+        );
+
         return response.data;
     },
 
     update: async (id, addressData) => {
-        const response = await api.put(`/addresses/${id}`, addressData);
+        const response = await api.put(
+            `/addresses/${id}`,
+            addressData
+        );
+
         return response.data;
     },
 
     delete: async (id) => {
-        const response = await api.delete(`/addresses/${id}`);
+        const response = await api.delete(
+            `/addresses/${id}`
+        );
+
         return response.data;
     },
 
     setDefault: async (id) => {
-        const response = await api.patch(`/addresses/${id}/default`);
+        const response = await api.patch(
+            `/addresses/${id}/default`
+        );
+
         return response.data;
     },
 };
 
 // ========================================
-// ORDER APIs
+// CUSTOMER ORDER APIs
 // ========================================
 export const orderService = {
     placeOrder: async (orderData) => {
-        const response = await api.post("/orders", orderData);
+        const response = await api.post(
+            "/orders",
+            orderData
+        );
+
         return response.data;
     },
 
     getMyOrders: async () => {
-        const response = await api.get("/orders/my");
+        const response = await api.get(
+            "/orders/my-orders"
+        );
+
         return response.data;
     },
 
     getById: async (orderId) => {
-        const response = await api.get(`/orders/${orderId}`);
+        const response = await api.get(
+            `/orders/${orderId}`
+        );
+
+        return response.data;
+    },
+};
+
+// ========================================
+// ADMIN ORDER APIs
+// ========================================
+export const adminOrderService = {
+    getAll: async () => {
+        const response = await api.get(
+            "/admin/orders"
+        );
+
         return response.data;
     },
 
-    cancelOrder: async (orderId) => {
-        const response = await api.patch(`/orders/${orderId}/cancel`);
+    getById: async (orderId) => {
+        const response = await api.get(
+            `/admin/orders/${orderId}`
+        );
+
+        return response.data;
+    },
+
+    updateStatus: async (orderId, orderStatus) => {
+        const response = await api.patch(
+            `/admin/orders/${orderId}/status`,
+            { orderStatus }
+        );
+
+        return response.data;
+    },
+};
+
+// ========================================
+// ADMIN DASHBOARD APIs
+// ========================================
+export const adminDashboardService = {
+    getSummary: async () => {
+        const response = await api.get(
+            "/admin/dashboard/summary"
+        );
+
+        return response.data;
+    },
+
+    getRecentOrders: async () => {
+        const response = await api.get(
+            "/admin/dashboard/recent-orders"
+        );
+
+        return response.data;
+    },
+
+    getLowStockProducts: async (threshold = 5) => {
+        const response = await api.get(
+            "/admin/dashboard/low-stock",
+            {
+                params: { threshold },
+            }
+        );
+
         return response.data;
     },
 };

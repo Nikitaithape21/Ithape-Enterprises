@@ -1,8 +1,17 @@
 
 package com.example.ithape_enterprises.entity;
 
-import jakarta.persistence.*;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(name = "categories", uniqueConstraints = {
@@ -41,6 +50,9 @@ public class Category {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    public Category() {
+    }
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {
@@ -52,9 +64,6 @@ public class Category {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
-    }
-
-    public Category() {
     }
 
     public Long getId() {
@@ -101,12 +110,20 @@ public class Category {
         return active;
     }
 
+    public boolean isActive() {
+        return Boolean.TRUE.equals(active);
+    }
+
     public void setActive(Boolean active) {
         this.active = active;
     }
 
     public Boolean getFeatured() {
         return featured;
+    }
+
+    public boolean isFeatured() {
+        return Boolean.TRUE.equals(featured);
     }
 
     public void setFeatured(Boolean featured) {

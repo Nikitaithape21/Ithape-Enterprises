@@ -1,18 +1,21 @@
 
 package com.example.ithape_enterprises.config;
 
+import java.time.Duration;
 import java.util.List;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -23,165 +26,175 @@ import com.example.ithape_enterprises.security.JwtAuthenticationFilter;
 @Configuration
 public class SecurityConfig {
 
-        private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-        public SecurityConfig(
-                        JwtAuthenticationFilter jwtAuthenticationFilter) {
-                this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-        }
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    }
 
-        @Bean
-        public PasswordEncoder passwordEncoder() {
-                return new BCryptPasswordEncoder();
-        }
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
-        @Bean
-        public CorsConfigurationSource corsConfigurationSource() {
+    // CORS configuration
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
 
-                CorsConfiguration configuration = new CorsConfiguration();
+        CorsConfiguration configuration = new CorsConfiguration();
 
-                configuration.setAllowedOrigins(List.of(
-                                "http://localhost:5173",
-                                "https://ithape-enterprises.onrender.com"));
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "https://ithape-enterprises.onrender.com"
+        ));
 
-                configuration.setAllowedMethods(List.of(
-                                "GET", "POST", "PUT", "PATCH",
-                                "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "OPTIONS"
+        ));
 
-                configuration.setAllowedHeaders(List.of("*"));
-                configuration.setAllowCredentials(false);
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(false);
+        configuration.setMaxAge(Duration.ofHours(1));
 
-                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
 
-                source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration("/**", configuration);
 
-                return source;
-        }
+        return source;
+    }
 
-        @Bean
-        public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration() {
+    // Disable separate servlet registration of JWT filter
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter>
+            jwtFilterRegistration() {
 
-                FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(
-                                jwtAuthenticationFilter);
+        FilterRegistrationBean<JwtAuthenticationFilter> registration =
+                new FilterRegistrationBean<>(jwtAuthenticationFilter);
 
-                registration.setEnabled(false);
+        registration.setEnabled(false);
 
-                return registration;
-        }
+        return registration;
+    }
 
-        @Bean
-        public SecurityFilterChain securityFilterChain(
-                        HttpSecurity http) throws Exception {
+    // Main security configuration
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
 
-                http
-                                .cors(cors -> {
-                                })
-                                .csrf(AbstractHttpConfigurer::disable)
+        http
+            .cors(cors -> {})
 
-                                .sessionManagement(session -> session.sessionCreationPolicy(
-                                                SessionCreationPolicy.STATELESS))
+            .csrf(AbstractHttpConfigurer::disable)
 
-                                .authorizeHttpRequests(auth -> auth
+            // Disable default login mechanisms
+            .httpBasic(AbstractHttpConfigurer::disable)
+            .formLogin(AbstractHttpConfigurer::disable)
 
-                                                // CORS preflight
-                                                .requestMatchers(
-                                                                HttpMethod.OPTIONS, "/**")
-                                                .permitAll()
+            // Stateless JWT authentication
+            .sessionManagement(session -> session
+                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
 
-                                                // Public general endpoints
-                                                .requestMatchers(
-                                                                "/", "/error", "/api/health")
-                                                .permitAll()
+            // Return 401 when authentication is missing
+            .exceptionHandling(exception -> exception
+                    .authenticationEntryPoint(
+                            new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
+                    )
+            )
 
-                                                // Customer authentication and OTP
-                                                .requestMatchers(
-                                                                HttpMethod.POST,
-                                                                "/api/auth/register",
-                                                                "/api/auth/login",
-                                                                "/api/auth/send-otp",
-                                                                "/api/auth/verify-otp")
-                                                .permitAll()
+            .authorizeHttpRequests(auth -> auth
 
-                                                // Admin login
-                                                .requestMatchers(
-                                                                HttpMethod.POST,
-                                                                "/api/admin/auth/login")
-                                                .permitAll()
+                    // CORS preflight requests
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                                                // Admin-only category operations
-                                                .requestMatchers(
-                                                                "/api/categories/admin/**")
-                                                .hasRole("ADMIN")
+                    // Public endpoints
+                    .requestMatchers(
+                            "/",
+                            "/error",
+                            "/api/health"
+                    ).permitAll()
 
-                                                .requestMatchers(
-                                                                HttpMethod.POST, "/api/categories")
-                                                .hasRole("ADMIN")
+                    // Customer registration, login and OTP
+                    .requestMatchers(
+                            HttpMethod.POST,
+                            "/api/auth/register",
+                            "/api/auth/login",
+                            "/api/auth/send-otp",
+                            "/api/auth/verify-otp"
+                    ).permitAll()
 
-                                                .requestMatchers(
-                                                                HttpMethod.PUT, "/api/categories/**")
-                                                .hasRole("ADMIN")
+                    // Admin login
+                    .requestMatchers(
+                            HttpMethod.POST,
+                            "/api/admin/auth/login"
+                    ).permitAll()
 
-                                                .requestMatchers(
-                                                                HttpMethod.PATCH, "/api/categories/**")
-                                                .hasRole("ADMIN")
+                    // All admin APIs - ADMIN role required
+                    .requestMatchers(
+                            "/api/admin/**"
+                    ).hasRole("ADMIN")
 
-                                                .requestMatchers(
-                                                                HttpMethod.DELETE, "/api/categories/**")
-                                                .hasRole("ADMIN")
+                    // Admin category endpoints
+                    .requestMatchers(
+                            "/api/categories/admin/**"
+                    ).hasRole("ADMIN")
 
-                                                // Public category reads
-                                                .requestMatchers(
-                                                                HttpMethod.GET,
-                                                                "/api/categories",
-                                                                "/api/categories/**")
-                                                .permitAll()
+                    .requestMatchers(
+                            HttpMethod.POST,
+                            "/api/categories"
+                    ).hasRole("ADMIN")
 
-                                                // Admin-only product operations
-                                                .requestMatchers(
-                                                                "/api/products/admin/**")
-                                                .hasRole("ADMIN")
+                    .requestMatchers(
+                            HttpMethod.PUT,
+                            "/api/categories/**"
+                    ).hasRole("ADMIN")
 
-                                                .requestMatchers(
-                                                                HttpMethod.POST, "/api/products")
-                                                .hasRole("ADMIN")
+                    .requestMatchers(
+                            HttpMethod.PATCH,
+                            "/api/categories/**"
+                    ).hasRole("ADMIN")
 
-                                                .requestMatchers(
-                                                                HttpMethod.PUT, "/api/products/**")
-                                                .hasRole("ADMIN")
+                    .requestMatchers(
+                            HttpMethod.DELETE,
+                            "/api/categories/**"
+                    ).hasRole("ADMIN")
 
-                                                .requestMatchers(
-                                                                HttpMethod.PATCH, "/api/products/**")
-                                                .hasRole("ADMIN")
+                    // Public category read endpoints
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/categories",
+                            "/api/categories/**"
+                    ).permitAll()
 
-                                                .requestMatchers(
-                                                                HttpMethod.DELETE, "/api/products/**")
-                                                .hasRole("ADMIN")
+                    // Public product read endpoints
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/products",
+                            "/api/products/**"
+                    ).permitAll()
 
-                                                // Public product reads
-                                                .requestMatchers(
-                                                                HttpMethod.GET,
-                                                                "/api/products",
-                                                                "/api/products/**")
-                                                .permitAll()
+                    // Customer profile APIs
+                    .requestMatchers(
+                            "/api/auth/me",
+                            "/api/auth/profile"
+                    ).authenticated()
 
-                                                // All other admin APIs
-                                                .requestMatchers(
-                                                                "/api/admin/**")
-                                                .hasRole("ADMIN")
+                    // All remaining APIs require authentication
+                    .anyRequest().authenticated()
+            )
 
-                                                // Customer profile APIs
-                                                .requestMatchers(
-                                                                "/api/auth/me",
-                                                                "/api/auth/profile")
-                                                .authenticated()
+            .addFilterBefore(
+                    jwtAuthenticationFilter,
+                    UsernamePasswordAuthenticationFilter.class
+            );
 
-                                                // Everything else requires authentication
-                                                .anyRequest().authenticated())
-
-                                .addFilterBefore(
-                                                jwtAuthenticationFilter,
-                                                UsernamePasswordAuthenticationFilter.class);
-
-                return http.build();
-        }
+        return http.build();
+    }
 }

@@ -1,20 +1,97 @@
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\config\SecurityConfig.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\AddressController.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\AuthController.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\AddressRequest.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\AddressResponse.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\AuthResponse.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\LoginRequest.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\ProfileUpdateRequest.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\RegistrationRequest.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\UserResponse.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\Address.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\User.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\exception\GlobalExceptionHandler.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\IthapeEnterprisesApplication.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\AddressRepository.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\UserRepository.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\security\JwtAuthenticationFilter.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\security\JwtService.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\AddressService.java
-C:\Users\DELL\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\AuthService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\config\AdminInitializer.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\config\Msg91Properties.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\config\SecurityConfig.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\AddressController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\AdminAuthController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\AdminCustomerController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\AdminDashboardController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\AdminOrderController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\AdminProductController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\AuthController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\BrandController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\CartController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\CategoryController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\HealthController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\InventoryController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\OfferController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\OrderController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\OtpController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\PaymentController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\ProductController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\ReviewController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\SearchController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\UserController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\controller\WishlistController.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\AddressRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\AddressResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\AdminCustomerResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\AdminCustomerService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\AdminOrderStatusUpdateRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\AuthResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\CartItemResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\CartRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\CartResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\CategoryRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\CategoryResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\InventoryMovementRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\InventoryMovementResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\LoginRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\OrderItemResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\OrderRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\OrderResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\OrderStatusUpdateRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\OtpSendRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\OtpSendResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\OtpVerifyRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\ProductRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\ProductResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\ProfileUpdateRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\RegistrationRequest.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\UserResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\WishlistItemResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\dto\WishlistResponse.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\Address.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\Cart.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\CartItem.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\Category.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\InventoryMovement.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\Order.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\OrderItem.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\OrderStatus.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\OtpVerification.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\PaymentMethod.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\PaymentStatus.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\Product.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\User.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\Wishlist.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\entity\WishlistItem.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\exception\GlobalExceptionHandler.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\IthapeEnterprisesApplication.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\AddressRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\CartItemRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\CartRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\CategoryRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\InventoryMovementRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\OrderItemRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\OrderRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\OtpVerificationRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\ProductRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\UserRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\WishlistItemRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\repository\WishlistRepository.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\security\JwtAuthenticationFilter.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\security\JwtService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\AddressService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\AdminCustomerService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\AdminDashboardService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\AdminProductService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\AuthService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\CartService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\CategoryService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\InventoryService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\Msg91Service.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\OrderService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\OtpService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\ProductService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\UserService.java
+C:\Users\SATISH SAWASE\Ithape-Enterprises\Backend\src\main\java\com\example\ithape_enterprises\service\WishlistService.java

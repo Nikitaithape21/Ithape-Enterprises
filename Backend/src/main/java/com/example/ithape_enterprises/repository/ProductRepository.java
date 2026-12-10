@@ -1,44 +1,83 @@
 
 package com.example.ithape_enterprises.repository;
 
-import com.example.ithape_enterprises.entity.Product;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-
 import java.util.List;
 import java.util.Optional;
 
-public interface ProductRepository extends
-                JpaRepository<Product, Long>,
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.example.ithape_enterprises.entity.Product;
+
+import jakarta.persistence.LockModeType;
+
+@Repository
+public interface ProductRepository
+        extends JpaRepository<Product, Long>,
                 JpaSpecificationExecutor<Product> {
 
-        // Get all active and non-deleted products
-        List<Product> findByDeletedFalseAndActiveTrueOrderByIdDesc();
+    // Get all active products
+    List<Product> findByDeletedFalseAndActiveTrueOrderByIdDesc();
 
-        // Get all non-deleted products (admin)
-        List<Product> findByDeletedFalseOrderByIdDesc();
+    // Get all non-deleted products (admin)
+    List<Product> findByDeletedFalseOrderByIdDesc();
 
-        // Get product by ID (including inactive, for admin operations)
-        Optional<Product> findByIdAndDeletedFalse(Long id);
+    // Find product by ID, excluding deleted products
+    Optional<Product> findByIdAndDeletedFalse(Long id);
 
-        // Get product by ID (active products only, for public access)
-        Optional<Product> findByIdAndDeletedFalseAndActiveTrue(Long id);
+    // Find active product by ID
+    Optional<Product> findByIdAndDeletedFalseAndActiveTrue(Long id);
 
-        // Get active product by slug
-        Optional<Product> findBySlugAndDeletedFalseAndActiveTrue(String slug);
+    // Find active product by slug
+    Optional<Product> findBySlugAndDeletedFalseAndActiveTrue(String slug);
 
-        // Get active products by category
-        List<Product> findByCategory_IdAndDeletedFalseAndActiveTrueOrderByIdDesc(
-                        Long categoryId);
+    // Get active products by category
+    List<Product> findByCategory_IdAndDeletedFalseAndActiveTrueOrderByIdDesc(
+            Long categoryId);
 
-        // Check SKU uniqueness
-        boolean existsBySku(String sku);
+    // Count active products
+    long countByDeletedFalseAndActiveTrue();
 
-        boolean existsBySkuAndIdNot(String sku, Long id);
+    // Check duplicate SKU
+    boolean existsBySku(String sku);
 
-        // Check slug uniqueness
-        boolean existsBySlug(String slug);
+    boolean existsBySkuAndIdNot(String sku, Long id);
 
-        boolean existsBySlugAndIdNot(String slug, Long id);
+    // Check duplicate slug
+    boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, Long id);
+
+    // Get active low-stock products
+    List<Product>
+            findByDeletedFalseAndActiveTrueAndStockQuantityLessThanEqualOrderByStockQuantityAsc(
+                    Integer threshold);
+
+    // Lock active product during order processing
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT p
+            FROM Product p
+            WHERE p.id = :productId
+              AND p.deleted = false
+              AND p.active = true
+            """)
+    Optional<Product> findActiveProductForUpdate(
+            @Param("productId") Long productId);
+
+    // Lock non-deleted product during inventory updates
+    // Inactive products can also have their stock corrected.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT p
+            FROM Product p
+            WHERE p.id = :productId
+              AND p.deleted = false
+            """)
+    Optional<Product> findProductForInventoryUpdate(
+            @Param("productId") Long productId);
 }

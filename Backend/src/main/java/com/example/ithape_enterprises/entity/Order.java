@@ -1,14 +1,34 @@
 
 package com.example.ithape_enterprises.entity;
 
-import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
 @Entity
-@Table(name = "orders", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_order_number", columnNames = "order_number")
-})
+@Table(
+    name = "orders",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_order_number",
+            columnNames = "order_number"
+        )
+    }
+)
 public class Order {
 
     public enum OrderStatus {
@@ -36,7 +56,7 @@ public class Order {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "order_number", nullable = false, unique = true, length = 50)
+    @Column(name = "order_number", nullable = false, length = 50)
     private String orderNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -89,9 +109,11 @@ public class Order {
         if (orderDate == null) {
             orderDate = now;
         }
+
         if (createdAt == null) {
             createdAt = now;
         }
+
         updatedAt = now;
     }
 
