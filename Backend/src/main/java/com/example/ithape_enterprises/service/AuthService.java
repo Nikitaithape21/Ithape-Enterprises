@@ -36,15 +36,14 @@ public class AuthService {
         @Transactional
         public AuthResponse register(RegistrationRequest request) {
 
-                String mobileNumber = request.getMobileNumber().trim();
+                String mobileNumber = normalizeMobileNumber(request.getMobileNumber());
 
                 if (userRepository.existsByMobileNumber(mobileNumber)) {
                         throw new IllegalArgumentException(
-                                        "Mobile number is already registered");
+                                        "Mobile number is already registered.");
                 }
 
                 // Consume verified OTP proof before creating the account.
-                // Both operations participate in the same transaction.
                 otpService.consumeVerifiedOtp(mobileNumber);
 
                 User user = new User();
@@ -69,7 +68,7 @@ public class AuthService {
 
                 if (!"USER".equalsIgnoreCase(user.getRole())) {
                         throw new IllegalArgumentException(
-                                        "Please use the appropriate login portal");
+                                        "Please use the appropriate login portal.");
                 }
 
                 return createAuthResponse(
@@ -95,17 +94,19 @@ public class AuthService {
         // Authenticate only active users
         private User authenticateUser(LoginRequest request) {
 
-                User user = userRepository.findActiveUserByMobileNumber(
-                                request.getMobileNumber()).orElseThrow(
-                                                () -> new IllegalArgumentException(
-                                                                "Invalid mobile number or password"));
+                String mobileNumber = normalizeMobileNumber(request.getMobileNumber());
+
+                User user = userRepository
+                                .findActiveUserByMobileNumber(mobileNumber)
+                                .orElseThrow(() -> new IllegalArgumentException(
+                                                "Invalid mobile number or password."));
 
                 if (!passwordEncoder.matches(
                                 request.getPassword(),
                                 user.getPassword())) {
 
                         throw new IllegalArgumentException(
-                                        "Invalid mobile number or password");
+                                        "Invalid mobile number or password.");
                 }
 
                 return user;
@@ -127,5 +128,27 @@ public class AuthService {
                                 user.getMobileNumber(),
                                 user.getRole(),
                                 token);
+        }
+
+        // Normalize Indian mobile numbers to 10 digits
+        private String normalizeMobileNumber(String mobileNumber) {
+
+                if (mobileNumber == null) {
+                        throw new IllegalArgumentException(
+                                        "Mobile number is required.");
+                }
+
+                String mobile = mobileNumber.trim();
+
+                if (mobile.matches("^91[0-9]{10}$")) {
+                        mobile = mobile.substring(2);
+                }
+
+                if (!mobile.matches("^[0-9]{10}$")) {
+                        throw new IllegalArgumentException(
+                                        "Enter a valid 10-digit Indian mobile number.");
+                }
+
+                return mobile;
         }
 }

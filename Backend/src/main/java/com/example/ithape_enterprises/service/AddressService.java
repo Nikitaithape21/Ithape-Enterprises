@@ -29,9 +29,9 @@ public class AddressService {
     }
 
     private User getUser(String mobileNumber) {
-        return userRepository.findByMobileNumber(mobileNumber)
+        return userRepository.findActiveUserByMobileNumber(mobileNumber)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "User not found"));
+                        HttpStatus.NOT_FOUND, "Active user not found"));
     }
 
     private Address getAddress(Long id, Long userId) {
@@ -53,13 +53,10 @@ public class AddressService {
     }
 
     private void clearDefault(Long userId) {
-        List<Address> addresses =
-                addressRepository.findAllByUser_IdOrderByCreatedAtDesc(userId);
+        List<Address> addresses = addressRepository.findAllByUser_IdOrderByCreatedAtDesc(userId);
 
         for (Address address : addresses) {
-            if (address.isDefault()) {
-                address.setDefault(false);
-            }
+            address.setDefault(false);
         }
 
         addressRepository.saveAll(addresses);
@@ -72,16 +69,14 @@ public class AddressService {
 
         User user = getUser(mobileNumber);
 
-        List<Address> existing =
-                addressRepository.findAllByUser_IdOrderByCreatedAtDesc(
-                        user.getId());
+        List<Address> existing = addressRepository.findAllByUser_IdOrderByCreatedAtDesc(
+                user.getId());
 
         Address address = new Address();
         address.setUser(user);
         copyRequest(request, address);
 
-        boolean makeDefault =
-                request.isDefault() || existing.isEmpty();
+        boolean makeDefault = request.isDefault() || existing.isEmpty();
 
         if (makeDefault) {
             clearDefault(user.getId());
@@ -93,7 +88,9 @@ public class AddressService {
     }
 
     // 2. Get all addresses
+    @Transactional(readOnly = true)
     public List<AddressResponse> getAllAddresses(String mobileNumber) {
+
         User user = getUser(mobileNumber);
 
         return addressRepository
@@ -104,6 +101,7 @@ public class AddressService {
     }
 
     // 3. Get address by ID
+    @Transactional(readOnly = true)
     public AddressResponse getAddressById(
             String mobileNumber, Long addressId) {
 
@@ -123,12 +121,17 @@ public class AddressService {
         User user = getUser(mobileNumber);
         Address address = getAddress(addressId, user.getId());
 
-        if (request.isDefault()) {
-            clearDefault(user.getId());
-        }
+        boolean wasDefault = address.isDefault();
 
         copyRequest(request, address);
-        address.setDefault(request.isDefault());
+
+        if (request.isDefault()) {
+            clearDefault(user.getId());
+            address.setDefault(true);
+        } else {
+            // Preserve the default if this address was already default.
+            address.setDefault(wasDefault);
+        }
 
         return new AddressResponse(addressRepository.save(address));
     }
@@ -136,6 +139,7 @@ public class AddressService {
     // 5. Delete address
     @Transactional
     public void deleteAddress(String mobileNumber, Long addressId) {
+
         User user = getUser(mobileNumber);
         Address address = getAddress(addressId, user.getId());
 
@@ -144,9 +148,8 @@ public class AddressService {
         addressRepository.delete(address);
 
         if (wasDefault) {
-            List<Address> remaining =
-                    addressRepository.findAllByUser_IdOrderByCreatedAtDesc(
-                            user.getId());
+            List<Address> remaining = addressRepository.findAllByUser_IdOrderByCreatedAtDesc(
+                    user.getId());
 
             if (!remaining.isEmpty()) {
                 Address newDefault = remaining.get(0);

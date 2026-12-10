@@ -60,16 +60,17 @@ public class Msg91Service {
 
                 JsonNode response = executeRequest(request);
 
-                if (!"success".equalsIgnoreCase(
-                                response.path("type").asText())) {
-
+                if (!"success".equalsIgnoreCase(response.path("type").asText())) {
                         throw new IllegalStateException(
-                                        "Unable to send OTP. Please try again.");
+                                        "MSG91 could not send the OTP. Please try again later.");
                 }
         }
 
         /**
          * Verify OTP through MSG91.
+         *
+         * Returns false only when MSG91 explicitly rejects the OTP.
+         * Provider errors throw an exception.
          */
         public boolean verifyOtp(String mobileNumber, String otp) {
 
@@ -97,8 +98,18 @@ public class Msg91Service {
 
                 JsonNode response = executeRequest(request);
 
-                return "success".equalsIgnoreCase(
-                                response.path("type").asText());
+                String type = response.path("type").asText();
+
+                if ("success".equalsIgnoreCase(type)) {
+                        return true;
+                }
+
+                if ("error".equalsIgnoreCase(type)) {
+                        return false;
+                }
+
+                throw new IllegalStateException(
+                                "Unexpected response from MSG91 OTP verification service.");
         }
 
         /**
@@ -131,6 +142,11 @@ public class Msg91Service {
 
                         throw new IllegalStateException(
                                         "Unable to communicate with MSG91.");
+
+                } catch (tools.jackson.core.JacksonException exception) {
+
+                        throw new IllegalStateException(
+                                        "Invalid response received from MSG91.");
                 }
         }
 

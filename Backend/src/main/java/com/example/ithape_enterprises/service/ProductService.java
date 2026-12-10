@@ -107,7 +107,6 @@ public class ProductService {
         }
 
         // GET PRODUCT BY ID - PUBLIC
-        // Only active and non-deleted products
         @Transactional
         public ProductResponse getProductById(Long id) {
 
@@ -193,7 +192,7 @@ public class ProductService {
 
                 String field = (sortBy == null || sortBy.isBlank())
                                 ? "createdAt"
-                                : sortBy;
+                                : sortBy.trim();
 
                 if (!ALLOWED_SORT_FIELDS.contains(field)) {
                         throw new ResponseStatusException(
@@ -214,7 +213,7 @@ public class ProductService {
 
                         List<Predicate> predicates = new ArrayList<>();
 
-                        // Only active products
+                        // Only active and non-deleted products
                         predicates.add(
                                         criteriaBuilder.isFalse(root.get("deleted")));
 
@@ -384,26 +383,23 @@ public class ProductService {
         // FIND ACTIVE CATEGORY
         private Category getActiveCategory(Long categoryId) {
 
-                Category category = categoryRepository
-                                .findByIdAndDeletedFalse(categoryId)
+                return categoryRepository
+                                .findByIdAndDeletedFalseAndActiveTrue(categoryId)
                                 .orElseThrow(() -> new ResponseStatusException(
                                                 HttpStatus.NOT_FOUND,
-                                                "Category not found"));
-
-                if (!category.isActive()) {
-                        throw new ResponseStatusException(
-                                        HttpStatus.BAD_REQUEST,
-                                        "Cannot use an inactive category");
-                }
-
-                return category;
+                                                "Active category not found"));
         }
 
         // VALIDATE PRODUCT PRICE
         private void validatePrice(ProductRequest request) {
 
-                if (request.getPrice().compareTo(request.getMrp()) > 0) {
+                if (request.getPrice() == null || request.getMrp() == null) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Product price and MRP are required");
+                }
 
+                if (request.getPrice().compareTo(request.getMrp()) > 0) {
                         throw new ResponseStatusException(
                                         HttpStatus.BAD_REQUEST,
                                         "Selling price cannot be greater than MRP");
@@ -412,6 +408,12 @@ public class ProductService {
 
         // NORMALIZE SKU
         private String normalizeSku(String sku) {
+
+                if (sku == null || sku.isBlank()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Product SKU is required");
+                }
 
                 return sku.trim().toUpperCase(Locale.ROOT);
         }
@@ -423,10 +425,24 @@ public class ProductService {
                                 ? name
                                 : requestedSlug;
 
-                return value.trim()
+                if (value == null || value.isBlank()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Product name or slug is required");
+                }
+
+                String slug = value.trim()
                                 .toLowerCase(Locale.ROOT)
                                 .replaceAll("[^a-z0-9]+", "-")
                                 .replaceAll("(^-|-$)", "");
+
+                if (slug.isBlank()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Product name or slug must contain English letters or numbers");
+                }
+
+                return slug;
         }
 
         // MAP PRODUCT ENTITY TO RESPONSE DTO

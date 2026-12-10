@@ -4,6 +4,7 @@ package com.example.ithape_enterprises.service;
 import com.example.ithape_enterprises.entity.OtpVerification;
 import com.example.ithape_enterprises.repository.OtpVerificationRepository;
 import com.example.ithape_enterprises.repository.UserRepository;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,7 +67,7 @@ public class OtpService {
             boolean challengeExpired = verification.getExpiresAt() == null
                     || !now.isBefore(verification.getExpiresAt());
 
-            // Do not invalidate an active verified registration proof.
+            // Preserve an active verified registration proof.
             if (verification.isVerified()
                     && !verification.isConsumed()
                     && !challengeExpired) {
@@ -87,8 +88,7 @@ public class OtpService {
                 }
             }
 
-            // Do not allow resending to bypass the attempt limit
-            // while the current challenge is still active.
+            // Prevent resend from bypassing the attempt limit.
             if (!challengeExpired
                     && verification.getVerificationAttempts() >= maxAttempts) {
 
@@ -105,7 +105,8 @@ public class OtpService {
         verification.setVerified(false);
         verification.setConsumed(false);
         verification.setLastSentAt(now);
-        verification.setExpiresAt(now.plusMinutes(expirationMinutes));
+        verification.setExpiresAt(
+                now.plusMinutes(expirationMinutes));
 
         otpRepository.saveAndFlush(verification);
 
@@ -120,7 +121,7 @@ public class OtpService {
     }
 
     /**
-     * Verifies the OTP through MSG91.
+     * Verifies OTP through MSG91.
      */
     @Transactional(noRollbackFor = InvalidOtpException.class)
     public String verifyOtp(String mobileNumber, String otp) {
@@ -161,7 +162,7 @@ public class OtpService {
                     "Maximum OTP verification attempts reached.");
         }
 
-        // Count this verification attempt.
+        // Count the verification attempt.
         verification.setVerificationAttempts(
                 verification.getVerificationAttempts() + 1);
 
@@ -171,7 +172,6 @@ public class OtpService {
 
             otpRepository.saveAndFlush(verification);
 
-            // The failed attempt must remain saved.
             throw new InvalidOtpException(
                     "Invalid OTP. Please try again.");
         }
@@ -184,7 +184,7 @@ public class OtpService {
     }
 
     /**
-     * Consumes the verified proof during registration.
+     * Consumes verified proof during customer registration.
      */
     @Transactional
     public void consumeVerifiedOtp(String mobileNumber) {
@@ -212,7 +212,7 @@ public class OtpService {
     }
 
     /**
-     * Validates Indian mobile numbers supported by MSG91.
+     * Converts Indian mobile numbers into canonical 10-digit format.
      */
     private String normalizeMobileNumber(String mobileNumber) {
 
@@ -223,20 +223,21 @@ public class OtpService {
 
         String mobile = mobileNumber.trim();
 
-        boolean tenDigitNumber = mobile.matches("^[0-9]{10}$");
+        // Remove Indian country code when supplied.
+        if (mobile.matches("^91[0-9]{10}$")) {
+            mobile = mobile.substring(2);
+        }
 
-        boolean countryCodeNumber = mobile.matches("^91[0-9]{10}$");
-
-        if (!tenDigitNumber && !countryCodeNumber) {
+        if (!mobile.matches("^[0-9]{10}$")) {
             throw new IllegalArgumentException(
-                    "Enter a valid 10-digit Indian mobile number, optionally with the 91 country code.");
+                    "Enter a valid 10-digit Indian mobile number.");
         }
 
         return mobile;
     }
 
     /**
-     * Exception for an invalid OTP.
+     * Exception for invalid OTP.
      */
     public static class InvalidOtpException
             extends IllegalArgumentException {

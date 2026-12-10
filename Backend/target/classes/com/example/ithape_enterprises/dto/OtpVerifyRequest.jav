@@ -1,4 +1,3 @@
-
 package com.example.ithape_enterprises.dto;
 
 import jakarta.validation.constraints.NotBlank;

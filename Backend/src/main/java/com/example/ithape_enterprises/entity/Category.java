@@ -2,7 +2,6 @@
 package com.example.ithape_enterprises.entity;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -18,50 +17,46 @@ public class Category {
     @Column(nullable = false, length = 100)
     private String name;
 
-    @Column(nullable = false, unique = true, length = 120)
+    @Column(nullable = false, length = 120)
     private String slug;
 
     @Column(length = 1000)
     private String description;
 
-    @Column(name = "image_url", length = 500)
+    @Column(length = 500)
     private String imageUrl;
 
     @Column(nullable = false)
-    private boolean active = true;
+    private Boolean active = true;
 
     @Column(nullable = false)
-    private boolean featured = false;
+    private Boolean featured = false;
 
     @Column(nullable = false)
-    private boolean deleted = false;
+    private Boolean deleted = false;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at")
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    // Automatically initialize timestamps
     @PrePersist
     protected void onCreate() {
-
-        LocalDateTime now = LocalDateTime.now();
-
         if (createdAt == null) {
-            createdAt = now;
+            createdAt = LocalDateTime.now();
         }
-
-        updatedAt = now;
+        updatedAt = LocalDateTime.now();
     }
 
-    // Automatically update timestamp
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
 
-    // ID
+    public Category() {
+    }
+
     public Long getId() {
         return id;
     }
@@ -70,7 +65,6 @@ public class Category {
         this.id = id;
     }
 
-    // NAME
     public String getName() {
         return name;
     }
@@ -79,7 +73,6 @@ public class Category {
         this.name = name;
     }
 
-    // SLUG
     public String getSlug() {
         return slug;
     }
@@ -88,7 +81,6 @@ public class Category {
         this.slug = slug;
     }
 
-    // DESCRIPTION
     public String getDescription() {
         return description;
     }
@@ -97,7 +89,6 @@ public class Category {
         this.description = description;
     }
 
-    // IMAGE URL
     public String getImageUrl() {
         return imageUrl;
     }
@@ -106,40 +97,43 @@ public class Category {
         this.imageUrl = imageUrl;
     }
 
-    // ACTIVE
-    public boolean isActive() {
+    public Boolean getActive() {
         return active;
     }
 
-    public void setActive(boolean active) {
+    public void setActive(Boolean active) {
         this.active = active;
     }
 
-    // FEATURED
-    public boolean isFeatured() {
+    public Boolean getFeatured() {
         return featured;
     }
 
-    public void setFeatured(boolean featured) {
+    public void setFeatured(Boolean featured) {
         this.featured = featured;
     }
 
-    // SOFT DELETE
-    public boolean isDeleted() {
+    public Boolean getDeleted() {
         return deleted;
     }
 
-    public void setDeleted(boolean deleted) {
+    public void setDeleted(Boolean deleted) {
         this.deleted = deleted;
     }
 
-    // CREATED AT
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    // UPDATED AT
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

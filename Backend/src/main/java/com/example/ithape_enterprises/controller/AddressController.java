@@ -27,75 +27,81 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/addresses")
 public class AddressController {
 
-    private final AddressService addressService;
+        private final AddressService addressService;
 
-    public AddressController(AddressService addressService) {
-        this.addressService = addressService;
-    }
+        public AddressController(AddressService addressService) {
+                this.addressService = addressService;
+        }
 
-    // 1. Add address
-    @PostMapping
-    public ResponseEntity<AddressResponse> addAddress(
-            Authentication authentication,
-            @Valid @RequestBody AddressRequest request) {
+        private String getAuthenticatedMobile(Authentication authentication) {
+                if (authentication == null || !authentication.isAuthenticated()) {
+                        throw new org.springframework.web.server.ResponseStatusException(
+                                        HttpStatus.UNAUTHORIZED,
+                                        "Authentication is required");
+                }
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(addressService.addAddress(
-                        authentication.getName(), request));
-    }
+                return authentication.getName();
+        }
 
-    // 2. Get all addresses
-    @GetMapping
-    public ResponseEntity<List<AddressResponse>> getAllAddresses(
-            Authentication authentication) {
+        @PostMapping
+        public ResponseEntity<AddressResponse> addAddress(
+                        Authentication authentication,
+                        @Valid @RequestBody AddressRequest request) {
 
-        return ResponseEntity.ok(
-                addressService.getAllAddresses(authentication.getName()));
-    }
+                return ResponseEntity.status(HttpStatus.CREATED)
+                                .body(addressService.addAddress(
+                                                getAuthenticatedMobile(authentication), request));
+        }
 
-    // 3. Get address by ID
-    @GetMapping("/{id}")
-    public ResponseEntity<AddressResponse> getAddressById(
-            Authentication authentication,
-            @PathVariable Long id) {
+        @GetMapping
+        public ResponseEntity<List<AddressResponse>> getAllAddresses(
+                        Authentication authentication) {
 
-        return ResponseEntity.ok(
-                addressService.getAddressById(
-                        authentication.getName(), id));
-    }
+                return ResponseEntity.ok(
+                                addressService.getAllAddresses(
+                                                getAuthenticatedMobile(authentication)));
+        }
 
-    // 4. Update address
-    @PutMapping("/{id}")
-    public ResponseEntity<AddressResponse> updateAddress(
-            Authentication authentication,
-            @PathVariable Long id,
-            @Valid @RequestBody AddressRequest request) {
+        @GetMapping("/{id}")
+        public ResponseEntity<AddressResponse> getAddressById(
+                        Authentication authentication,
+                        @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                addressService.updateAddress(
-                        authentication.getName(), id, request));
-    }
+                return ResponseEntity.ok(
+                                addressService.getAddressById(
+                                                getAuthenticatedMobile(authentication), id));
+        }
 
-    // 5. Delete address
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, String>> deleteAddress(
-            Authentication authentication,
-            @PathVariable Long id) {
+        @PutMapping("/{id}")
+        public ResponseEntity<AddressResponse> updateAddress(
+                        Authentication authentication,
+                        @PathVariable Long id,
+                        @Valid @RequestBody AddressRequest request) {
 
-        addressService.deleteAddress(authentication.getName(), id);
+                return ResponseEntity.ok(
+                                addressService.updateAddress(
+                                                getAuthenticatedMobile(authentication), id, request));
+        }
 
-        return ResponseEntity.ok(
-                Map.of("message", "Address deleted successfully"));
-    }
+        @DeleteMapping("/{id}")
+        public ResponseEntity<Map<String, String>> deleteAddress(
+                        Authentication authentication,
+                        @PathVariable Long id) {
 
-    // 6. Set default address
-    @PatchMapping("/{id}/default")
-    public ResponseEntity<AddressResponse> setDefaultAddress(
-            Authentication authentication,
-            @PathVariable Long id) {
+                addressService.deleteAddress(
+                                getAuthenticatedMobile(authentication), id);
 
-        return ResponseEntity.ok(
-                addressService.setDefaultAddress(
-                        authentication.getName(), id));
-    }
+                return ResponseEntity.ok(
+                                Map.of("message", "Address deleted successfully"));
+        }
+
+        @PatchMapping("/{id}/default")
+        public ResponseEntity<AddressResponse> setDefaultAddress(
+                        Authentication authentication,
+                        @PathVariable Long id) {
+
+                return ResponseEntity.ok(
+                                addressService.setDefaultAddress(
+                                                getAuthenticatedMobile(authentication), id));
+        }
 }

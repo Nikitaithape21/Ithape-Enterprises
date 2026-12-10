@@ -2,9 +2,11 @@
 package com.example.ithape_enterprises.dto;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -16,6 +18,7 @@ public class ProductRequest {
     private String name;
 
     @Size(max = 180, message = "Slug cannot exceed 180 characters")
+    @Pattern(regexp = "^(|.*\\S.*)$", message = "Slug cannot contain only whitespace")
     private String slug;
 
     @Size(max = 3000, message = "Description cannot exceed 3000 characters")
@@ -23,14 +26,17 @@ public class ProductRequest {
 
     @NotBlank(message = "SKU is required")
     @Size(max = 100, message = "SKU cannot exceed 100 characters")
+    @Pattern(regexp = ".*\\S.*", message = "SKU cannot contain only whitespace")
     private String sku;
 
     @NotNull(message = "Selling price is required")
     @DecimalMin(value = "0.01", message = "Price must be greater than zero")
+    @Digits(integer = 10, fraction = 2, message = "Price can have at most 10 integer digits and 2 decimal places")
     private BigDecimal price;
 
     @NotNull(message = "MRP is required")
     @DecimalMin(value = "0.01", message = "MRP must be greater than zero")
+    @Digits(integer = 10, fraction = 2, message = "MRP can have at most 10 integer digits and 2 decimal places")
     private BigDecimal mrp;
 
     @NotNull(message = "Stock quantity is required")
@@ -47,6 +53,9 @@ public class ProductRequest {
     private Boolean active = true;
 
     private Boolean featured = false;
+
+    public ProductRequest() {
+    }
 
     public String getName() {
         return name;

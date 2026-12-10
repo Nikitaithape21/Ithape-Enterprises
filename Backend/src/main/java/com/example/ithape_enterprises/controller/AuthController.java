@@ -37,7 +37,7 @@ public class AuthController {
                 this.userRepository = userRepository;
         }
 
-        // Customer Registration - OTP verification required
+        // Customer registration - OTP verification required
         @PostMapping("/register")
         public ResponseEntity<AuthResponse> register(
                         @Valid @RequestBody RegistrationRequest request) {
@@ -49,7 +49,7 @@ public class AuthController {
                                 .body(response);
         }
 
-        // Customer Login
+        // Customer login
         @PostMapping("/login")
         public ResponseEntity<AuthResponse> login(
                         @Valid @RequestBody LoginRequest request) {
@@ -59,10 +59,15 @@ public class AuthController {
                 return ResponseEntity.ok(response);
         }
 
-        // Get Logged-in User Profile
+        // Get logged-in user profile
         @GetMapping("/me")
         public ResponseEntity<UserResponse> getCurrentUser(
                         Authentication authentication) {
+
+                if (authentication == null
+                                || !authentication.isAuthenticated()) {
+                        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                }
 
                 String mobileNumber = authentication.getName();
 
@@ -77,11 +82,16 @@ public class AuthController {
                 return ResponseEntity.ok(new UserResponse(user));
         }
 
-        // Update Logged-in User Profile
+        // Update logged-in user profile
         @PutMapping("/profile")
         public ResponseEntity<UserResponse> updateProfile(
                         Authentication authentication,
                         @Valid @RequestBody ProfileUpdateRequest request) {
+
+                if (authentication == null
+                                || !authentication.isAuthenticated()) {
+                        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                }
 
                 String mobileNumber = authentication.getName();
 

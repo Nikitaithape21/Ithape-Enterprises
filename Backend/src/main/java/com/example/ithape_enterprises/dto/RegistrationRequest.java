@@ -8,19 +8,15 @@ import jakarta.validation.constraints.Size;
 public class RegistrationRequest {
 
     @NotBlank(message = "Full name is required")
-    @Size(max = 100)
+    @Size(max = 100, message = "Full name cannot exceed 100 characters")
     private String fullName;
 
     @NotBlank(message = "Mobile number is required")
-    @Pattern(
-        regexp = "^[0-9]{10,15}$",
-        message = "Enter a valid mobile number (10 to 15 digits)"
-    )
+    @Pattern(regexp = "^(?:[0-9]{10}|91[0-9]{10})$", message = "Enter a valid 10-digit Indian mobile number, optionally with the 91 country code")
     private String mobileNumber;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 8, max = 100,
-          message = "Password must be between 8 and 100 characters")
+    @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters")
     private String password;
 
     public RegistrationRequest() {

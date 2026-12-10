@@ -7,10 +7,7 @@ import jakarta.validation.constraints.Pattern;
 public class LoginRequest {
 
     @NotBlank(message = "Mobile number is required")
-    @Pattern(
-        regexp = "^[0-9]{10,15}$",
-        message = "Enter a valid mobile number"
-    )
+    @Pattern(regexp = "^(?:[0-9]{10}|91[0-9]{10})$", message = "Enter a valid 10-digit Indian mobile number, optionally with the 91 country code")
     private String mobileNumber;
 
     @NotBlank(message = "Password is required")
