@@ -1,16 +1,16 @@
 
 package com.example.ithape_enterprises.service;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.example.ithape_enterprises.dto.AuthResponse;
 import com.example.ithape_enterprises.dto.LoginRequest;
 import com.example.ithape_enterprises.dto.RegistrationRequest;
 import com.example.ithape_enterprises.entity.User;
 import com.example.ithape_enterprises.repository.UserRepository;
 import com.example.ithape_enterprises.security.JwtService;
-
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -23,11 +23,13 @@ public class AuthService {
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
 
+    // Customer registration
     @Transactional
     public AuthResponse register(RegistrationRequest request) {
 
@@ -42,27 +44,54 @@ public class AuthService {
         user.setMobileNumber(request.getMobileNumber());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole("USER");
+        user.setDeleted(false);
 
         User savedUser = userRepository.save(user);
 
-        String token = jwtService.generateToken(
-                savedUser.getMobileNumber(),
-                savedUser.getRole()
-        );
-
-        return new AuthResponse(
-                "Registration successful",
-                savedUser.getId(),
-                savedUser.getFullName(),
-                savedUser.getMobileNumber(),
-                savedUser.getRole(),
-                token
+        return createAuthResponse(
+                savedUser,
+                "Registration successful"
         );
     }
 
+    // Customer login
     public AuthResponse login(LoginRequest request) {
 
-        User user = userRepository.findByMobileNumber(
+        User user = authenticateUser(request);
+
+        if (!"USER".equalsIgnoreCase(user.getRole())) {
+            throw new IllegalArgumentException(
+                    "Please use the appropriate login portal"
+            );
+        }
+
+        return createAuthResponse(
+                user,
+                "Login successful"
+        );
+    }
+
+    // Admin login
+    public AuthResponse adminLogin(LoginRequest request) {
+
+        User user = authenticateUser(request);
+
+        if (!"ADMIN".equalsIgnoreCase(user.getRole())) {
+            throw new IllegalArgumentException(
+                    "Access denied. Administrator account required."
+            );
+        }
+
+        return createAuthResponse(
+                user,
+                "Admin login successful"
+        );
+    }
+
+    // Authenticate only active users
+    private User authenticateUser(LoginRequest request) {
+
+        User user = userRepository.findActiveUserByMobileNumber(
                 request.getMobileNumber()
         ).orElseThrow(() ->
                 new IllegalArgumentException(
@@ -73,10 +102,19 @@ public class AuthService {
         if (!passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword())) {
+
             throw new IllegalArgumentException(
                     "Invalid mobile number or password"
             );
         }
+
+        return user;
+    }
+
+    // Generate JWT and authentication response
+    private AuthResponse createAuthResponse(
+            User user,
+            String message) {
 
         String token = jwtService.generateToken(
                 user.getMobileNumber(),
@@ -84,7 +122,7 @@ public class AuthService {
         );
 
         return new AuthResponse(
-                "Login successful",
+                message,
                 user.getId(),
                 user.getFullName(),
                 user.getMobileNumber(),

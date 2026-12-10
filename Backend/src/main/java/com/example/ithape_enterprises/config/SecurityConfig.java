@@ -103,14 +103,24 @@ public class SecurityConfig {
                             "/api/health"
                     ).permitAll()
 
-                    // Registration and Login are public
+                    // Customer authentication
                     .requestMatchers(
                             HttpMethod.POST,
                             "/api/auth/register",
                             "/api/auth/login"
                     ).permitAll()
 
-                    // All other APIs require JWT authentication
+                    // Admin login (public endpoint)
+                    .requestMatchers(
+                            HttpMethod.POST,
+                            "/api/admin/auth/login"
+                    ).permitAll()
+
+                    // Admin APIs require ADMIN role
+                    .requestMatchers("/api/admin/**")
+                    .hasRole("ADMIN")
+
+                    // All remaining APIs require authentication
                     .anyRequest().authenticated()
             )
 

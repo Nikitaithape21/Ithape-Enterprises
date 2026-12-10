@@ -3,6 +3,8 @@ package com.example.ithape_enterprises.security;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,6 +24,9 @@ import jakarta.servlet.http.HttpServletResponse;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+
+    private static final Set<String> ALLOWED_ROLES =
+            Set.of("ADMIN", "USER");
 
     public JwtAuthenticationFilter(JwtService jwtService) {
         this.jwtService = jwtService;
@@ -44,8 +49,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = authHeader.substring(7).trim();
 
         if (token.isEmpty()) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
-                    "Missing JWT token");
+            response.sendError(
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Missing JWT token"
+            );
             return;
         }
 
@@ -53,11 +60,34 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String mobileNumber = jwtService.extractMobileNumber(token);
             String role = jwtService.extractRole(token);
 
-            if (mobileNumber == null || role == null
+            if (mobileNumber == null || mobileNumber.isBlank()
+                    || role == null || role.isBlank()
                     || !jwtService.isTokenValid(token, mobileNumber)) {
 
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
-                        "Invalid or expired JWT token");
+                SecurityContextHolder.clearContext();
+
+                response.sendError(
+                        HttpServletResponse.SC_UNAUTHORIZED,
+                        "Invalid or expired JWT token"
+                );
+                return;
+            }
+
+            String normalizedRole = role
+                    .trim()
+                    .toUpperCase(Locale.ROOT);
+
+            if (normalizedRole.startsWith("ROLE_")) {
+                normalizedRole = normalizedRole.substring(5);
+            }
+
+            if (!ALLOWED_ROLES.contains(normalizedRole)) {
+                SecurityContextHolder.clearContext();
+
+                response.sendError(
+                        HttpServletResponse.SC_FORBIDDEN,
+                        "Invalid user role"
+                );
                 return;
             }
 
@@ -67,7 +97,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         new UsernamePasswordAuthenticationToken(
                                 mobileNumber,
                                 null,
-                                List.of(new SimpleGrantedAuthority("ROLE_" + role))
+                                List.of(
+                                        new SimpleGrantedAuthority(
+                                                "ROLE_" + normalizedRole
+                                        )
+                                )
                         );
 
                 authentication.setDetails(
@@ -80,10 +114,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
         } catch (JwtException | IllegalArgumentException exception) {
+
             SecurityContextHolder.clearContext();
 
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
-                    "Invalid or expired JWT token");
+            response.sendError(
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Invalid or expired JWT token"
+            );
             return;
         }
 

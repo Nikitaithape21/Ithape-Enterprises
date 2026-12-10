@@ -1,0 +1,463 @@
+
+/* =================================
+   ADMIN SETTINGS PAGE
+================================= */
+
+.admin-settings {
+  width: 100%;
+  color: #25334a;
+}
+
+.settings-page-heading {
+  margin-bottom: 25px;
+}
+
+.settings-page-heading h1 {
+  color: #101d35;
+  font-size: 26px;
+  font-weight: 750;
+  margin: 0 0 7px;
+}
+
+.settings-page-heading p {
+  color: #7c8798;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* =================================
+   SETTINGS LAYOUT
+================================= */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.settings-navigation {
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 3px 12px rgba(16, 29, 53, 0.035);
+}
+
+.settings-navigation button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 12px;
+  margin-bottom: 5px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #6f7c90;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.settings-navigation button:last-child {
+  margin-bottom: 0;
+}
+
+.settings-navigation button span {
+  width: 23px;
+  font-size: 17px;
+  text-align: center;
+}
+
+.settings-navigation button:hover {
+  background: #f5f7fb;
+  color: #101d35;
+}
+
+.settings-navigation button.active {
+  background: #fff3e7;
+  color: #e77e1d;
+  font-weight: 700;
+}
+
+/* =================================
+   SETTINGS FORM
+================================= */
+
+.settings-form {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(16, 29, 53, 0.035);
+}
+
+.settings-section {
+  padding: 25px;
+}
+
+.settings-section-heading {
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.settings-section-heading h2 {
+  color: #101d35;
+  font-size: 18px;
+  font-weight: 750;
+  margin: 0 0 7px;
+}
+
+.settings-section-heading p {
+  color: #8b95a5;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* =================================
+   FORM FIELDS
+================================= */
+
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.settings-field label {
+  color: #34435a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-field input {
+  width: 100%;
+  height: 43px;
+  box-sizing: border-box;
+  border: 1px solid #dfe5ed;
+  border-radius: 7px;
+  background: #ffffff;
+  padding: 0 12px;
+  color: #26364f;
+  font-size: 13px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.settings-field input:focus {
+  border-color: #f28c28;
+  box-shadow: 0 0 0 3px rgba(242, 140, 40, 0.1);
+}
+
+.settings-field input::placeholder {
+  color: #b1bac7;
+}
+
+/* =================================
+   PROFILE PREVIEW
+================================= */
+
+.settings-profile-preview {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px;
+  background: #f8f9fc;
+  border: 1px solid #edf0f5;
+  border-radius: 9px;
+  margin-bottom: 23px;
+}
+
+.settings-profile-avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #101d35;
+  color: #ffffff;
+  border-radius: 50%;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.settings-profile-preview strong {
+  display: block;
+  color: #26364f;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.settings-profile-preview span {
+  display: block;
+  color: #929cac;
+  font-size: 11px;
+}
+
+/* =================================
+   TOGGLE SETTINGS
+================================= */
+
+.settings-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 9px;
+}
+
+.settings-toggle-card strong {
+  display: block;
+  color: #26364f;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.settings-toggle-card p {
+  color: #8b95a5;
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.settings-switch {
+  position: relative;
+  display: inline-block;
+  width: 43px;
+  height: 23px;
+  flex-shrink: 0;
+}
+
+.settings-switch input {
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.settings-switch-slider {
+  position: absolute;
+  inset: 0;
+  background: #d5dbe5;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.settings-switch-slider::before {
+  content: "";
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  left: 3px;
+  top: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: 0.25s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.settings-switch input:checked + .settings-switch-slider {
+  background: #f28c28;
+}
+
+.settings-switch input:checked + .settings-switch-slider::before {
+  transform: translateX(20px);
+}
+
+.settings-switch input:focus-visible + .settings-switch-slider {
+  outline: 3px solid rgba(242, 140, 40, 0.2);
+}
+
+/* =================================
+   STORE STATUS
+================================= */
+
+.store-status-card {
+  margin-top: 24px;
+  background: #fafbfc;
+}
+
+.store-status-label {
+  margin-top: 10px;
+  color: #7d899a;
+  font-size: 11px;
+}
+
+.store-status-label strong {
+  color: #20865b;
+}
+
+.settings-info-note {
+  margin-top: 21px;
+  padding: 13px 15px;
+  background: #f3f6fb;
+  border-left: 3px solid #f28c28;
+  border-radius: 5px;
+  color: #68778d;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =================================
+   FORM FOOTER
+================================= */
+
+.settings-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 17px 25px;
+  border-top: 1px solid #edf0f5;
+  background: #fcfcfd;
+  border-radius: 0 0 12px 12px;
+}
+
+.settings-save-message {
+  color: #20865b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.settings-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-reset-btn,
+.settings-save-btn {
+  padding: 10px 17px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.settings-reset-btn {
+  background: #ffffff;
+  border: 1px solid #dfe5ed;
+  color: #657187;
+}
+
+.settings-reset-btn:hover {
+  background: #f1f3f7;
+}
+
+.settings-save-btn {
+  background: #f28c28;
+  border: 1px solid #f28c28;
+  color: #ffffff;
+}
+
+.settings-save-btn:hover {
+  background: #dc7717;
+  border-color: #dc7717;
+}
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 1000px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .settings-navigation button {
+    margin: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .settings-page-heading h1 {
+    font-size: 22px;
+  }
+
+  .settings-navigation {
+    grid-template-columns: 1fr 1fr;
+    padding: 9px;
+  }
+
+  .settings-navigation button {
+    padding: 11px 8px;
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  .settings-navigation button span {
+    width: 18px;
+    font-size: 15px;
+  }
+
+  .settings-section {
+    padding: 17px;
+  }
+
+  .settings-form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .settings-field.full-width {
+    grid-column: auto;
+  }
+
+  .settings-form-footer {
+    padding: 15px 17px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .settings-footer-actions {
+    width: 100%;
+  }
+
+  .settings-reset-btn,
+  .settings-save-btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .settings-navigation {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-toggle-card {
+    gap: 10px;
+    padding: 13px;
+  }
+}

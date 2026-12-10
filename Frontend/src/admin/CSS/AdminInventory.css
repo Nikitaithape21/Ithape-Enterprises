@@ -1,0 +1,586 @@
+
+/* ================================
+   INVENTORY PAGE
+================================ */
+
+.admin-inventory {
+  width: 100%;
+  color: #25334a;
+}
+
+.inventory-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.inventory-page-heading h1 {
+  color: #101d35;
+  font-size: 26px;
+  font-weight: 750;
+  margin: 0 0 7px;
+}
+
+.inventory-page-heading p {
+  color: #7c8798;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* ================================
+   SUMMARY CARDS
+================================ */
+
+.inventory-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.inventory-summary-card {
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 12px;
+  padding: 21px;
+  box-shadow: 0 3px 12px rgba(16, 29, 53, 0.035);
+  position: relative;
+  overflow: hidden;
+}
+
+.inventory-summary-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: #f28c28;
+}
+
+.inventory-summary-card.warning::before {
+  background: #e6a23c;
+}
+
+.inventory-summary-card.danger::before {
+  background: #dc5555;
+}
+
+.inventory-summary-card span {
+  display: block;
+  color: #778398;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.inventory-summary-card h2 {
+  color: #101d35;
+  font-size: 29px;
+  font-weight: 750;
+  margin: 0 0 7px;
+}
+
+.inventory-summary-card small {
+  color: #9aa4b2;
+  font-size: 12px;
+}
+
+/* ================================
+   INVENTORY VALUE
+================================ */
+
+.inventory-value-card {
+  background: linear-gradient(110deg, #101d35, #203b61);
+  border-radius: 13px;
+  padding: 23px 27px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  color: #ffffff;
+}
+
+.inventory-value-card span {
+  color: #d3ddec;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.inventory-value-card h2 {
+  font-size: 29px;
+  margin: 9px 0 5px;
+  font-weight: 750;
+}
+
+.inventory-value-card p {
+  color: #b7c5d8;
+  font-size: 12px;
+  margin: 0;
+}
+
+.inventory-value-icon {
+  width: 55px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(242, 140, 40, 0.17);
+  color: #ffad5d;
+  font-size: 29px;
+  font-weight: 700;
+}
+
+/* ================================
+   STOCK ALERT
+================================ */
+
+.inventory-alert {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: #fff8ed;
+  border: 1px solid #f4dfbd;
+  border-radius: 10px;
+  padding: 14px 17px;
+  margin-bottom: 20px;
+}
+
+.inventory-alert-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f28c28;
+  color: #ffffff;
+  font-weight: 800;
+  border-radius: 50%;
+}
+
+.inventory-alert strong {
+  display: block;
+  color: #8b571b;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.inventory-alert p {
+  color: #9b7444;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* ================================
+   TABLE PANEL
+================================ */
+
+.inventory-table-panel {
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(16, 29, 53, 0.035);
+}
+
+.inventory-toolbar {
+  padding: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.inventory-toolbar h3 {
+  color: #101d35;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.inventory-toolbar p {
+  color: #8b95a5;
+  font-size: 12px;
+  margin: 0;
+}
+
+.inventory-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inventory-filters input,
+.inventory-filters select {
+  height: 39px;
+  border: 1px solid #e2e7ee;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #39475c;
+  padding: 0 11px;
+  outline: none;
+  font-size: 12px;
+  min-width: 135px;
+}
+
+.inventory-filters input {
+  width: 205px;
+}
+
+.inventory-filters input:focus,
+.inventory-filters select:focus {
+  border-color: #f28c28;
+  box-shadow: 0 0 0 3px rgba(242, 140, 40, 0.1);
+}
+
+.inventory-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.inventory-table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.inventory-table th {
+  background: #f8f9fc;
+  color: #778398;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  padding: 15px 17px;
+  white-space: nowrap;
+}
+
+.inventory-table td {
+  padding: 16px 17px;
+  border-bottom: 1px solid #f0f2f6;
+  color: #596579;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.inventory-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.inventory-table tbody tr:hover {
+  background: #fbfcfe;
+}
+
+.inventory-product-name {
+  color: #26364f;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.inventory-sku {
+  color: #8a95a5 !important;
+  font-weight: 600;
+}
+
+.inventory-stock-number {
+  color: #20865b;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.inventory-stock-number.low {
+  color: #d18b22;
+}
+
+.inventory-stock-number.zero {
+  color: #d34f4f;
+}
+
+.inventory-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.inventory-status.in-stock {
+  background: #eaf7f0;
+  color: #20865b;
+}
+
+.inventory-status.low-stock {
+  background: #fff5e5;
+  color: #c0801c;
+}
+
+.inventory-status.out-of-stock {
+  background: #fff0f0;
+  color: #d34f4f;
+}
+
+.inventory-stock-value {
+  color: #26364f !important;
+  font-weight: 650;
+}
+
+.update-stock-btn {
+  background: #fff3e7;
+  border: 1px solid #f8d6b3;
+  color: #d97719;
+  padding: 8px 11px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.update-stock-btn:hover {
+  background: #f28c28;
+  border-color: #f28c28;
+  color: #ffffff;
+}
+
+.empty-inventory {
+  text-align: center;
+  padding: 35px !important;
+  color: #929cac !important;
+}
+
+.inventory-table-footer {
+  border-top: 1px solid #edf0f5;
+  padding: 14px 20px;
+  color: #929cac;
+  font-size: 11px;
+}
+
+/* ================================
+   STOCK UPDATE MODAL
+================================ */
+
+.inventory-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(10, 20, 38, 0.58);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.inventory-stock-modal {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 13px;
+  padding: 25px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.18);
+}
+
+.inventory-modal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 23px;
+}
+
+.inventory-modal-heading h2 {
+  color: #101d35;
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+
+.inventory-modal-heading p {
+  color: #8893a3;
+  font-size: 12px;
+  margin: 0;
+}
+
+.close-inventory-modal {
+  background: #f1f3f7;
+  border: none;
+  color: #596579;
+  width: 31px;
+  height: 31px;
+  border-radius: 7px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.inventory-current-stock {
+  background: #f5f7fb;
+  border: 1px solid #e9edf3;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 19px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.inventory-current-stock span {
+  color: #778398;
+  font-size: 12px;
+}
+
+.inventory-current-stock strong {
+  color: #101d35;
+  font-size: 14px;
+}
+
+.inventory-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inventory-form-group label {
+  color: #34435a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.inventory-form-group input {
+  width: 100%;
+  height: 43px;
+  border: 1px solid #dfe5ed;
+  border-radius: 7px;
+  padding: 0 12px;
+  color: #26364f;
+  font-size: 14px;
+  outline: none;
+}
+
+.inventory-form-group input:focus {
+  border-color: #f28c28;
+  box-shadow: 0 0 0 3px rgba(242, 140, 40, 0.1);
+}
+
+.inventory-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.cancel-inventory-btn,
+.save-inventory-btn {
+  padding: 10px 17px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel-inventory-btn {
+  background: #f1f3f7;
+  color: #596579;
+  border: 1px solid #e4e8ee;
+}
+
+.save-inventory-btn {
+  background: #f28c28;
+  color: #ffffff;
+  border: 1px solid #f28c28;
+}
+
+.save-inventory-btn:hover {
+  background: #dc7717;
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 1200px) {
+  .inventory-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inventory-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .inventory-filters {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .inventory-page-heading h1 {
+    font-size: 22px;
+  }
+
+  .inventory-summary-grid {
+    gap: 12px;
+  }
+
+  .inventory-summary-card {
+    padding: 16px;
+  }
+
+  .inventory-summary-card h2 {
+    font-size: 24px;
+  }
+
+  .inventory-value-card {
+    padding: 19px;
+  }
+
+  .inventory-value-card h2 {
+    font-size: 24px;
+  }
+
+  .inventory-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .inventory-filters input,
+  .inventory-filters select {
+    width: 100%;
+  }
+
+  .inventory-toolbar {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 480px) {
+  .inventory-summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .inventory-summary-card span {
+    font-size: 11px;
+  }
+
+  .inventory-summary-card h2 {
+    font-size: 22px;
+  }
+
+  .inventory-summary-card small {
+    font-size: 10px;
+  }
+
+  .inventory-value-icon {
+    width: 43px;
+    height: 43px;
+    font-size: 23px;
+  }
+
+  .inventory-stock-modal {
+    padding: 19px;
+  }
+}
