@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { productService, cartService } from "../services/api";
+import { productService, cartService } from "../services/apiService";
 import "../CSS/ProductDetails.css";
 
 function ProductDetails() {
