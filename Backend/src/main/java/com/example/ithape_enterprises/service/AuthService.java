@@ -15,119 +15,117 @@ import com.example.ithape_enterprises.security.JwtService;
 @Service
 public class AuthService {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
+        private final UserRepository userRepository;
+        private final PasswordEncoder passwordEncoder;
+        private final JwtService jwtService;
+        private final OtpService otpService;
 
-    public AuthService(
-            UserRepository userRepository,
-            PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+        public AuthService(
+                        UserRepository userRepository,
+                        PasswordEncoder passwordEncoder,
+                        JwtService jwtService,
+                        OtpService otpService) {
 
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
-    }
-
-    // Customer registration
-    @Transactional
-    public AuthResponse register(RegistrationRequest request) {
-
-        if (userRepository.existsByMobileNumber(request.getMobileNumber())) {
-            throw new IllegalArgumentException(
-                    "Mobile number is already registered"
-            );
+                this.userRepository = userRepository;
+                this.passwordEncoder = passwordEncoder;
+                this.jwtService = jwtService;
+                this.otpService = otpService;
         }
 
-        User user = new User();
-        user.setFullName(request.getFullName().trim());
-        user.setMobileNumber(request.getMobileNumber());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole("USER");
-        user.setDeleted(false);
+        // Customer registration - OTP verification required
+        @Transactional
+        public AuthResponse register(RegistrationRequest request) {
 
-        User savedUser = userRepository.save(user);
+                String mobileNumber = request.getMobileNumber().trim();
 
-        return createAuthResponse(
-                savedUser,
-                "Registration successful"
-        );
-    }
+                if (userRepository.existsByMobileNumber(mobileNumber)) {
+                        throw new IllegalArgumentException(
+                                        "Mobile number is already registered");
+                }
 
-    // Customer login
-    public AuthResponse login(LoginRequest request) {
+                // Consume verified OTP proof before creating the account.
+                // Both operations participate in the same transaction.
+                otpService.consumeVerifiedOtp(mobileNumber);
 
-        User user = authenticateUser(request);
+                User user = new User();
+                user.setFullName(request.getFullName().trim());
+                user.setMobileNumber(mobileNumber);
+                user.setPassword(
+                                passwordEncoder.encode(request.getPassword()));
+                user.setRole("USER");
+                user.setDeleted(false);
 
-        if (!"USER".equalsIgnoreCase(user.getRole())) {
-            throw new IllegalArgumentException(
-                    "Please use the appropriate login portal"
-            );
+                User savedUser = userRepository.save(user);
+
+                return createAuthResponse(
+                                savedUser,
+                                "Registration successful");
         }
 
-        return createAuthResponse(
-                user,
-                "Login successful"
-        );
-    }
+        // Customer login
+        public AuthResponse login(LoginRequest request) {
 
-    // Admin login
-    public AuthResponse adminLogin(LoginRequest request) {
+                User user = authenticateUser(request);
 
-        User user = authenticateUser(request);
+                if (!"USER".equalsIgnoreCase(user.getRole())) {
+                        throw new IllegalArgumentException(
+                                        "Please use the appropriate login portal");
+                }
 
-        if (!"ADMIN".equalsIgnoreCase(user.getRole())) {
-            throw new IllegalArgumentException(
-                    "Access denied. Administrator account required."
-            );
+                return createAuthResponse(
+                                user,
+                                "Login successful");
         }
 
-        return createAuthResponse(
-                user,
-                "Admin login successful"
-        );
-    }
+        // Admin login
+        public AuthResponse adminLogin(LoginRequest request) {
 
-    // Authenticate only active users
-    private User authenticateUser(LoginRequest request) {
+                User user = authenticateUser(request);
 
-        User user = userRepository.findActiveUserByMobileNumber(
-                request.getMobileNumber()
-        ).orElseThrow(() ->
-                new IllegalArgumentException(
-                        "Invalid mobile number or password"
-                )
-        );
+                if (!"ADMIN".equalsIgnoreCase(user.getRole())) {
+                        throw new IllegalArgumentException(
+                                        "Access denied. Administrator account required.");
+                }
 
-        if (!passwordEncoder.matches(
-                request.getPassword(),
-                user.getPassword())) {
-
-            throw new IllegalArgumentException(
-                    "Invalid mobile number or password"
-            );
+                return createAuthResponse(
+                                user,
+                                "Admin login successful");
         }
 
-        return user;
-    }
+        // Authenticate only active users
+        private User authenticateUser(LoginRequest request) {
 
-    // Generate JWT and authentication response
-    private AuthResponse createAuthResponse(
-            User user,
-            String message) {
+                User user = userRepository.findActiveUserByMobileNumber(
+                                request.getMobileNumber()).orElseThrow(
+                                                () -> new IllegalArgumentException(
+                                                                "Invalid mobile number or password"));
 
-        String token = jwtService.generateToken(
-                user.getMobileNumber(),
-                user.getRole()
-        );
+                if (!passwordEncoder.matches(
+                                request.getPassword(),
+                                user.getPassword())) {
 
-        return new AuthResponse(
-                message,
-                user.getId(),
-                user.getFullName(),
-                user.getMobileNumber(),
-                user.getRole(),
-                token
-        );
-    }
+                        throw new IllegalArgumentException(
+                                        "Invalid mobile number or password");
+                }
+
+                return user;
+        }
+
+        // Generate JWT and authentication response
+        private AuthResponse createAuthResponse(
+                        User user,
+                        String message) {
+
+                String token = jwtService.generateToken(
+                                user.getMobileNumber(),
+                                user.getRole());
+
+                return new AuthResponse(
+                                message,
+                                user.getId(),
+                                user.getFullName(),
+                                user.getMobileNumber(),
+                                user.getRole(),
+                                token);
+        }
 }

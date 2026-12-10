@@ -10,25 +10,35 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ProductRepository extends
-        JpaRepository<Product, Long>,
-        JpaSpecificationExecutor<Product> {
+                JpaRepository<Product, Long>,
+                JpaSpecificationExecutor<Product> {
 
-    List<Product> findByDeletedFalseAndActiveTrueOrderByIdDesc();
+        // Get all active and non-deleted products
+        List<Product> findByDeletedFalseAndActiveTrueOrderByIdDesc();
 
-    List<Product> findByDeletedFalseOrderByIdDesc();
+        // Get all non-deleted products (admin)
+        List<Product> findByDeletedFalseOrderByIdDesc();
 
-    Optional<Product> findByIdAndDeletedFalse(Long id);
+        // Get product by ID (including inactive, for admin operations)
+        Optional<Product> findByIdAndDeletedFalse(Long id);
 
-    Optional<Product> findBySlugAndDeletedFalseAndActiveTrue(String slug);
+        // Get product by ID (active products only, for public access)
+        Optional<Product> findByIdAndDeletedFalseAndActiveTrue(Long id);
 
-    List<Product> findByCategory_IdAndDeletedFalseAndActiveTrueOrderByIdDesc(
-            Long categoryId);
+        // Get active product by slug
+        Optional<Product> findBySlugAndDeletedFalseAndActiveTrue(String slug);
 
-    boolean existsBySku(String sku);
+        // Get active products by category
+        List<Product> findByCategory_IdAndDeletedFalseAndActiveTrueOrderByIdDesc(
+                        Long categoryId);
 
-    boolean existsBySkuAndIdNot(String sku, Long id);
+        // Check SKU uniqueness
+        boolean existsBySku(String sku);
 
-    boolean existsBySlug(String slug);
+        boolean existsBySkuAndIdNot(String sku, Long id);
 
-    boolean existsBySlugAndIdNot(String slug, Long id);
+        // Check slug uniqueness
+        boolean existsBySlug(String slug);
+
+        boolean existsBySlugAndIdNot(String slug, Long id);
 }

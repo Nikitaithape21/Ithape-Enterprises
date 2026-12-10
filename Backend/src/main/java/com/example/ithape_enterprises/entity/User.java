@@ -2,6 +2,7 @@
 package com.example.ithape_enterprises.entity;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,8 +24,7 @@ public class User {
     @Column(name = "full_name", nullable = false, length = 100)
     private String fullName;
 
-    @Column(name = "mobile_number", nullable = false,
-            unique = true, length = 15)
+    @Column(name = "mobile_number", nullable = false, unique = true, length = 15)
     private String mobileNumber;
 
     @Column(nullable = false)
@@ -50,11 +50,19 @@ public class User {
 
     @PrePersist
     public void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+
+        LocalDateTime now = LocalDateTime.now();
+
+        if (this.createdAt == null) {
+            this.createdAt = now;
+        }
+
+        this.updatedAt = now;
 
         if (this.role == null || this.role.isBlank()) {
             this.role = "USER";
+        } else {
+            this.role = this.role.trim().toUpperCase(Locale.ROOT);
         }
     }
 

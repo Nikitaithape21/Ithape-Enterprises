@@ -1,8 +1,6 @@
 
 package com.example.ithape_enterprises.controller;
 
-import java.util.Optional;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -28,90 +26,84 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final AuthService authService;
-    private final UserRepository userRepository;
+        private final AuthService authService;
+        private final UserRepository userRepository;
 
-    public AuthController(
-            AuthService authService,
-            UserRepository userRepository) {
+        public AuthController(
+                        AuthService authService,
+                        UserRepository userRepository) {
 
-        this.authService = authService;
-        this.userRepository = userRepository;
-    }
-
-    // User Registration
-    @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(
-            @Valid @RequestBody RegistrationRequest request) {
-
-        AuthResponse response = authService.register(request);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(response);
-    }
-
-    // User Login
-    @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(
-            @Valid @RequestBody LoginRequest request) {
-
-        AuthResponse response = authService.login(request);
-
-        return ResponseEntity.ok(response);
-    }
-
-    // Get Logged-in User Profile
-    @GetMapping("/me")
-    public ResponseEntity<UserResponse> getCurrentUser(
-            Authentication authentication) {
-
-        String mobileNumber = authentication.getName();
-
-        Optional<User> userOptional =
-                userRepository.findByMobileNumber(mobileNumber);
-
-        if (userOptional.isEmpty()) {
-            return ResponseEntity.notFound().build();
+                this.authService = authService;
+                this.userRepository = userRepository;
         }
 
-        UserResponse response =
-                new UserResponse(userOptional.get());
+        // Customer Registration - OTP verification required
+        @PostMapping("/register")
+        public ResponseEntity<AuthResponse> register(
+                        @Valid @RequestBody RegistrationRequest request) {
 
-        return ResponseEntity.ok(response);
-    }
+                AuthResponse response = authService.register(request);
 
-    // Update Logged-in User Profile
-    @PutMapping("/profile")
-    public ResponseEntity<UserResponse> updateProfile(
-            Authentication authentication,
-            @Valid @RequestBody ProfileUpdateRequest request) {
-
-        String mobileNumber = authentication.getName();
-
-        Optional<User> userOptional =
-                userRepository.findByMobileNumber(mobileNumber);
-
-        if (userOptional.isEmpty()) {
-            return ResponseEntity.notFound().build();
+                return ResponseEntity
+                                .status(HttpStatus.CREATED)
+                                .body(response);
         }
 
-        User user = userOptional.get();
+        // Customer Login
+        @PostMapping("/login")
+        public ResponseEntity<AuthResponse> login(
+                        @Valid @RequestBody LoginRequest request) {
 
-        user.setFullName(request.getFullName().trim());
+                AuthResponse response = authService.login(request);
 
-        String address = request.getAddress();
+                return ResponseEntity.ok(response);
+        }
 
-        user.setAddress(
-                address == null || address.isBlank()
-                        ? null
-                        : address.trim()
-        );
+        // Get Logged-in User Profile
+        @GetMapping("/me")
+        public ResponseEntity<UserResponse> getCurrentUser(
+                        Authentication authentication) {
 
-        User updatedUser = userRepository.save(user);
+                String mobileNumber = authentication.getName();
 
-        return ResponseEntity.ok(
-                new UserResponse(updatedUser)
-        );
-    }
+                User user = userRepository
+                                .findActiveUserByMobileNumber(mobileNumber)
+                                .orElse(null);
+
+                if (user == null) {
+                        return ResponseEntity.notFound().build();
+                }
+
+                return ResponseEntity.ok(new UserResponse(user));
+        }
+
+        // Update Logged-in User Profile
+        @PutMapping("/profile")
+        public ResponseEntity<UserResponse> updateProfile(
+                        Authentication authentication,
+                        @Valid @RequestBody ProfileUpdateRequest request) {
+
+                String mobileNumber = authentication.getName();
+
+                User user = userRepository
+                                .findActiveUserByMobileNumber(mobileNumber)
+                                .orElse(null);
+
+                if (user == null) {
+                        return ResponseEntity.notFound().build();
+                }
+
+                user.setFullName(request.getFullName().trim());
+
+                String address = request.getAddress();
+
+                user.setAddress(
+                                address == null || address.isBlank()
+                                                ? null
+                                                : address.trim());
+
+                User updatedUser = userRepository.save(user);
+
+                return ResponseEntity.ok(new UserResponse(updatedUser));
+        }
 }

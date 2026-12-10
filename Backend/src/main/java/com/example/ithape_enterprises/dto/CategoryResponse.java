@@ -15,9 +15,7 @@ public class CategoryResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public CategoryResponse() {
-    }
-
+    // Constructor
     public CategoryResponse(
             Long id,
             String name,
@@ -39,6 +37,8 @@ public class CategoryResponse {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
+
+    // Getters
 
     public Long getId() {
         return id;

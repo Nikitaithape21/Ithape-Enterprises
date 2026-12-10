@@ -1,6 +1,8 @@
+
 package com.example.ithape_enterprises.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -40,17 +42,26 @@ public class Category {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // Automatically initialize timestamps
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = createdAt;
+
+        LocalDateTime now = LocalDateTime.now();
+
+        if (createdAt == null) {
+            createdAt = now;
+        }
+
+        updatedAt = now;
     }
 
+    // Automatically update timestamp
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
 
+    // ID
     public Long getId() {
         return id;
     }
@@ -59,6 +70,7 @@ public class Category {
         this.id = id;
     }
 
+    // NAME
     public String getName() {
         return name;
     }
@@ -67,6 +79,7 @@ public class Category {
         this.name = name;
     }
 
+    // SLUG
     public String getSlug() {
         return slug;
     }
@@ -75,6 +88,7 @@ public class Category {
         this.slug = slug;
     }
 
+    // DESCRIPTION
     public String getDescription() {
         return description;
     }
@@ -83,6 +97,7 @@ public class Category {
         this.description = description;
     }
 
+    // IMAGE URL
     public String getImageUrl() {
         return imageUrl;
     }
@@ -91,6 +106,7 @@ public class Category {
         this.imageUrl = imageUrl;
     }
 
+    // ACTIVE
     public boolean isActive() {
         return active;
     }
@@ -99,6 +115,7 @@ public class Category {
         this.active = active;
     }
 
+    // FEATURED
     public boolean isFeatured() {
         return featured;
     }
@@ -107,6 +124,7 @@ public class Category {
         this.featured = featured;
     }
 
+    // SOFT DELETE
     public boolean isDeleted() {
         return deleted;
     }
@@ -115,10 +133,12 @@ public class Category {
         this.deleted = deleted;
     }
 
+    // CREATED AT
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    // UPDATED AT
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
