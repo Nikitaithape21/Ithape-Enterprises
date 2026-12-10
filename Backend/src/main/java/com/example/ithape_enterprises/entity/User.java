@@ -8,6 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
@@ -35,8 +36,11 @@ public class User {
     @Column(length = 500)
     private String address;
 
+    @Column(name = "is_deleted", nullable = false)
+    private boolean isDeleted = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
@@ -44,12 +48,21 @@ public class User {
     public User() {
     }
 
+    @PrePersist
+    public void onCreate() {
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+
+        if (this.role == null || this.role.isBlank()) {
+            this.role = "USER";
+        }
+    }
+
     @PreUpdate
-    public void updateTimestamp() {
+    public void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
 
-    // ID
     public Long getId() {
         return id;
     }
@@ -58,7 +71,6 @@ public class User {
         this.id = id;
     }
 
-    // Full Name
     public String getFullName() {
         return fullName;
     }
@@ -67,7 +79,6 @@ public class User {
         this.fullName = fullName;
     }
 
-    // Mobile Number
     public String getMobileNumber() {
         return mobileNumber;
     }
@@ -76,7 +87,6 @@ public class User {
         this.mobileNumber = mobileNumber;
     }
 
-    // Password
     public String getPassword() {
         return password;
     }
@@ -85,7 +95,6 @@ public class User {
         this.password = password;
     }
 
-    // Role
     public String getRole() {
         return role;
     }
@@ -94,7 +103,6 @@ public class User {
         this.role = role;
     }
 
-    // Address
     public String getAddress() {
         return address;
     }
@@ -103,7 +111,14 @@ public class User {
         this.address = address;
     }
 
-    // Created At
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        isDeleted = deleted;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -112,7 +127,6 @@ public class User {
         this.createdAt = createdAt;
     }
 
-    // Updated At
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
