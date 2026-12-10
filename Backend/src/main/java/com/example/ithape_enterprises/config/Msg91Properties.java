@@ -7,10 +7,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class Msg91Properties {
 
-    @Value("${msg91.auth-key}")
+    @Value("${msg91.auth-key:}")
     private String authKey;
 
-    @Value("${msg91.template-id}")
+    @Value("${msg91.template-id:}")
     private String templateId;
 
     @Value("${msg91.base-url:https://control.msg91.com/api/v5/otp}")
