@@ -18,7 +18,7 @@ import jakarta.persistence.LockModeType;
 @Repository
 public interface ProductRepository
         extends JpaRepository<Product, Long>,
-                JpaSpecificationExecutor<Product> {
+        JpaSpecificationExecutor<Product> {
 
     // Get all active products
     List<Product> findByDeletedFalseAndActiveTrueOrderByIdDesc();
@@ -34,6 +34,9 @@ public interface ProductRepository
 
     // Find active product by slug
     Optional<Product> findBySlugAndDeletedFalseAndActiveTrue(String slug);
+
+    // Find active product by SKU
+    Optional<Product> findBySkuAndDeletedFalseAndActiveTrue(String sku);
 
     // Get active products by category
     List<Product> findByCategory_IdAndDeletedFalseAndActiveTrueOrderByIdDesc(
@@ -54,8 +57,8 @@ public interface ProductRepository
 
     // Get active low-stock products
     List<Product>
-            findByDeletedFalseAndActiveTrueAndStockQuantityLessThanEqualOrderByStockQuantityAsc(
-                    Integer threshold);
+    findByDeletedFalseAndActiveTrueAndStockQuantityLessThanEqualOrderByStockQuantityAsc(
+            Integer threshold);
 
     // Lock active product during order processing
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -70,7 +73,6 @@ public interface ProductRepository
             @Param("productId") Long productId);
 
     // Lock non-deleted product during inventory updates
-    // Inactive products can also have their stock corrected.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             SELECT p

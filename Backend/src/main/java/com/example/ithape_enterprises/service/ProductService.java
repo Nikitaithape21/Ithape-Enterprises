@@ -72,10 +72,7 @@ public class ProductService {
         product.setSku(sku);
         product.setPrice(request.getPrice());
         product.setMrp(request.getMrp());
-
-        // Initial stock is set when the product is created.
         product.setStockQuantity(request.getStockQuantity());
-
         product.setImageUrl(request.getImageUrl());
         product.setCategory(category);
 
@@ -143,6 +140,24 @@ public class ProductService {
 
         Product product = productRepository
                 .findBySlugAndDeletedFalseAndActiveTrue(slug)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Product not found"));
+
+        return mapToResponse(product);
+    }
+
+    // GET PRODUCT BY SKU - PUBLIC
+    @Transactional
+    public ProductResponse getProductBySku(String sku) {
+
+        if (sku == null || sku.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Product SKU is required");
+        }
+
+        Product product = productRepository
+                .findBySkuAndDeletedFalseAndActiveTrue(
+                        normalizeSku(sku))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Product not found"));
 
@@ -234,77 +249,67 @@ public class ProductService {
         Specification<Product> specification =
                 (root, query, criteriaBuilder) -> {
 
-            List<Predicate> predicates = new ArrayList<>();
+                    List<Predicate> predicates = new ArrayList<>();
 
-            // Only active and non-deleted products
-            predicates.add(
-                    criteriaBuilder.isFalse(root.get("deleted")));
+                    predicates.add(
+                            criteriaBuilder.isFalse(root.get("deleted")));
 
-            predicates.add(
-                    criteriaBuilder.isTrue(root.get("active")));
+                    predicates.add(
+                            criteriaBuilder.isTrue(root.get("active")));
 
-            // Keyword search
-            if (keyword != null && !keyword.isBlank()) {
+                    if (keyword != null && !keyword.isBlank()) {
 
-                String searchText = "%"
-                        + keyword.trim().toLowerCase(Locale.ROOT)
-                        + "%";
+                        String searchText = "%"
+                                + keyword.trim().toLowerCase(Locale.ROOT)
+                                + "%";
 
-                Predicate nameMatch = criteriaBuilder.like(
-                        criteriaBuilder.lower(root.get("name")),
-                        searchText);
+                        Predicate nameMatch = criteriaBuilder.like(
+                                criteriaBuilder.lower(root.get("name")),
+                                searchText);
 
-                Predicate descriptionMatch = criteriaBuilder.like(
-                        criteriaBuilder.lower(root.get("description")),
-                        searchText);
+                        Predicate descriptionMatch = criteriaBuilder.like(
+                                criteriaBuilder.lower(root.get("description")),
+                                searchText);
 
-                Predicate skuMatch = criteriaBuilder.like(
-                        criteriaBuilder.lower(root.get("sku")),
-                        searchText);
+                        Predicate skuMatch = criteriaBuilder.like(
+                                criteriaBuilder.lower(root.get("sku")),
+                                searchText);
 
-                predicates.add(criteriaBuilder.or(
-                        nameMatch,
-                        descriptionMatch,
-                        skuMatch));
-            }
+                        predicates.add(criteriaBuilder.or(
+                                nameMatch,
+                                descriptionMatch,
+                                skuMatch));
+                    }
 
-            // Category filter
-            if (categoryId != null) {
+                    if (categoryId != null) {
+                        predicates.add(criteriaBuilder.equal(
+                                root.get("category").get("id"),
+                                categoryId));
+                    }
 
-                predicates.add(criteriaBuilder.equal(
-                        root.get("category").get("id"),
-                        categoryId));
-            }
+                    if (minPrice != null) {
+                        predicates.add(
+                                criteriaBuilder.greaterThanOrEqualTo(
+                                        root.get("price"),
+                                        minPrice));
+                    }
 
-            // Minimum price
-            if (minPrice != null) {
+                    if (maxPrice != null) {
+                        predicates.add(
+                                criteriaBuilder.lessThanOrEqualTo(
+                                        root.get("price"),
+                                        maxPrice));
+                    }
 
-                predicates.add(
-                        criteriaBuilder.greaterThanOrEqualTo(
-                                root.get("price"),
-                                minPrice));
-            }
+                    if (featured != null) {
+                        predicates.add(criteriaBuilder.equal(
+                                root.get("featured"),
+                                featured));
+                    }
 
-            // Maximum price
-            if (maxPrice != null) {
-
-                predicates.add(
-                        criteriaBuilder.lessThanOrEqualTo(
-                                root.get("price"),
-                                maxPrice));
-            }
-
-            // Featured filter
-            if (featured != null) {
-
-                predicates.add(criteriaBuilder.equal(
-                        root.get("featured"),
-                        featured));
-            }
-
-            return criteriaBuilder.and(
-                    predicates.toArray(new Predicate[0]));
-        };
+                    return criteriaBuilder.and(
+                            predicates.toArray(new Predicate[0]));
+                };
 
         return productRepository
                 .findAll(specification, pageable)
@@ -324,14 +329,12 @@ public class ProductService {
 
         if (productRepository.existsBySkuAndIdNot(sku, id)) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "SKU already exists");
+                    HttpStatus.CONFLICT, "SKU already exists");
         }
 
         if (productRepository.existsBySlugAndIdNot(slug, id)) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Product slug already exists");
+                    HttpStatus.CONFLICT, "Product slug already exists");
         }
 
         Category category = getActiveCategory(request.getCategoryId());
@@ -345,13 +348,7 @@ public class ProductService {
         product.setPrice(request.getPrice());
         product.setMrp(request.getMrp());
 
-        /*
-         * IMPORTANT:
-         * Do not update stockQuantity here.
-         * All stock changes must go through InventoryService
-         * so that inventory movement history remains accurate.
-         */
-
+        // Stock changes must go through InventoryService.
         product.setImageUrl(request.getImageUrl());
         product.setCategory(category);
 
@@ -396,8 +393,7 @@ public class ProductService {
 
         return productRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Product not found"));
+                        HttpStatus.NOT_FOUND, "Product not found"));
     }
 
     // FIND ACTIVE PRODUCT FOR PUBLIC OPERATIONS
@@ -406,8 +402,7 @@ public class ProductService {
         return productRepository
                 .findByIdAndDeletedFalseAndActiveTrue(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Product not found"));
+                        HttpStatus.NOT_FOUND, "Product not found"));
     }
 
     // FIND ACTIVE CATEGORY
@@ -416,8 +411,7 @@ public class ProductService {
         return categoryRepository
                 .findByIdAndDeletedFalseAndActiveTrue(categoryId)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Active category not found"));
+                        HttpStatus.NOT_FOUND, "Active category not found"));
     }
 
     // VALIDATE PRODUCT PRICE
@@ -441,8 +435,7 @@ public class ProductService {
 
         if (sku == null || sku.isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Product SKU is required");
+                    HttpStatus.BAD_REQUEST, "Product SKU is required");
         }
 
         return sku.trim().toUpperCase(Locale.ROOT);

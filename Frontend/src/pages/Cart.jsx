@@ -4,84 +4,154 @@ import { Link, useNavigate } from "react-router-dom";
 
 import "../CSS/Cart.css";
 import CartItem from "../components/CartItem";
+import { cartService } from "../services/apiService";
 
 function Cart() {
   const [cartItems, setCartItems] = useState([]);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalAmount, setTotalAmount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [updatingItemId, setUpdatingItemId] = useState(null);
+
   const navigate = useNavigate();
 
-  // LOAD CART FROM LOCAL STORAGE
-  useEffect(() => {
-    const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
-    setCartItems(savedCart);
-  }, []);
+  // UPDATE UI FROM BACKEND CART RESPONSE
+  const updateCartState = (cart) => {
+    const items = Array.isArray(cart?.items) ? cart.items : [];
 
-  // UPDATE CART AND LOCAL STORAGE
-  const updateCart = (updatedItems) => {
-    setCartItems(updatedItems);
-    localStorage.setItem("cart", JSON.stringify(updatedItems));
+    setCartItems(items);
+    setTotalItems(Number(cart?.totalItems) || 0);
+    setTotalAmount(Number(cart?.totalAmount) || 0);
   };
 
+  // FETCH CART FROM DATABASE
+  const fetchCart = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const cart = await cartService.getCart();
+      updateCartState(cart);
+    } catch (err) {
+      console.error("Failed to load cart:", err);
+
+      setError(
+        err.response?.data?.message ||
+        err.response?.data?.detail ||
+        "Unable to load your cart. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!localStorage.getItem("token")) {
+      setLoading(false);
+      navigate("/login");
+      return;
+    }
+
+    fetchCart();
+  }, []);
+
+  // INCREASE QUANTITY
+  const increaseQuantity = async (itemId) => {
+    const item = cartItems.find(
+      (cartItem) => cartItem.id === itemId
+    );
+
+    if (!item) return;
+
+    if (item.quantity >= item.stockQuantity) {
+      setError("You cannot add more than the available stock.");
+      return;
+    }
+
+    try {
+      setUpdatingItemId(itemId);
+      setError("");
+
+      const cart = await cartService.updateItem(
+        itemId,
+        item.quantity + 1
+      );
+
+      updateCartState(cart);
+    } catch (err) {
+      console.error("Quantity update failed:", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Unable to update quantity."
+      );
+    } finally {
+      setUpdatingItemId(null);
+    }
+  };
+
+  // DECREASE QUANTITY
+  const decreaseQuantity = async (itemId) => {
+    const item = cartItems.find(
+      (cartItem) => cartItem.id === itemId
+    );
+
+    if (!item || item.quantity <= 1) return;
+
+    try {
+      setUpdatingItemId(itemId);
+      setError("");
+
+      const cart = await cartService.updateItem(
+        itemId,
+        item.quantity - 1
+      );
+
+      updateCartState(cart);
+    } catch (err) {
+      console.error("Quantity update failed:", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Unable to update quantity."
+      );
+    } finally {
+      setUpdatingItemId(null);
+    }
+  };
+
+  // REMOVE PRODUCT
+  const removeItem = async (itemId) => {
+    try {
+      setUpdatingItemId(itemId);
+      setError("");
+
+      const cart = await cartService.removeItem(itemId);
+      updateCartState(cart);
+    } catch (err) {
+      console.error("Remove item failed:", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Unable to remove this product."
+      );
+    } finally {
+      setUpdatingItemId(null);
+    }
+  };
+
+  // CHECKOUT
   const checkUserLoggedIn = () => {
-    const user = localStorage.getItem("user");
-    if (user) {
-      // User is logged in, proceed to checkout
+    if (localStorage.getItem("token")) {
       navigate("/checkout");
     } else {
-      // User is not logged in, redirect to login page
       navigate("/login");
     }
   };
 
-  // INCREASE QUANTITY
-  const increaseQuantity = (id) => {
-    const updatedItems = cartItems.map((item) =>
-      item.id === id
-        ? { ...item, quantity: Number(item.quantity || 1) + 1 }
-        : item
-    );
-
-    updateCart(updatedItems);
-  };
-
-  // DECREASE QUANTITY
-  const decreaseQuantity = (id) => {
-    const updatedItems = cartItems
-      .map((item) =>
-        item.id === id
-          ? { ...item, quantity: Number(item.quantity || 1) - 1 }
-          : item
-      )
-      .filter((item) => item.quantity > 0);
-
-    updateCart(updatedItems);
-  };
-
-  // REMOVE PRODUCT
-  const removeItem = (id) => {
-    const updatedItems = cartItems.filter(
-      (item) => item.id !== id
-    );
-
-    updateCart(updatedItems);
-  };
-
-  // TOTAL NUMBER OF ITEMS
-  const totalItems = cartItems.reduce(
-    (total, item) => total + Number(item.quantity || 0),
-    0
-  );
-
-  // TOTAL PRICE
-  const totalAmount = cartItems.reduce(
-    (total, item) =>
-      total +
-      Number(item.price || 0) * Number(item.quantity || 0),
-    0
-  );
-
   return (
     <div className="cart-page">
-
       <div className="cart-container">
 
         {/* CART HEADER */}
@@ -92,32 +162,54 @@ function Cart() {
           </p>
         </div>
 
-        {cartItems.length > 0 ? (
+        {/* LOADING */}
+        {loading ? (
+          <div className="empty-cart">
+            <h2>Loading your cart...</h2>
+          </div>
+        ) : error && cartItems.length === 0 ? (
+          <div className="empty-cart">
+            <h2>Unable to Load Cart</h2>
+            <p>{error}</p>
+            <button
+              className="empty-cart-btn"
+              onClick={fetchCart}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : cartItems.length > 0 ? (
 
           <div className="cart-layout">
 
             {/* PRODUCT GRID */}
             <div className="cart-items-section">
-
               <h2 className="cart-items-title">
                 Your Cart Items ({totalItems})
               </h2>
 
-              {cartItems.map((item) => (
-                <CartItem
-                  key={item.id}
-                  item={item}
-                  increaseQuantity={increaseQuantity}
-                  decreaseQuantity={decreaseQuantity}
-                  onRemove={removeItem}
-                />
-              ))}
+              {error && (
+                <p role="alert">{error}</p>
+              )}
 
+              {cartItems.map((item) => (
+                <div key={item.id}>
+                  <CartItem
+                    item={item}
+                    increaseQuantity={increaseQuantity}
+                    decreaseQuantity={decreaseQuantity}
+                    onRemove={removeItem}
+                  />
+
+                  {updatingItemId === item.id && (
+                    <small>Updating...</small>
+                  )}
+                </div>
+              ))}
             </div>
 
-            {/* ORDER SUMMARY BELOW PRODUCTS */}
+            {/* ORDER SUMMARY */}
             <div className="cart-summary">
-
               <h2>Order Summary</h2>
 
               <div className="summary-row">
@@ -143,9 +235,8 @@ function Cart() {
               </div>
 
               <div className="cart-summary-actions">
-
                 <button
-                  onClick={() => checkUserLoggedIn()}
+                  onClick={checkUserLoggedIn}
                   className="checkout-btn"
                 >
                   Proceed to Checkout →
@@ -157,18 +248,14 @@ function Cart() {
                 >
                   Continue Shopping
                 </Link>
-
               </div>
-
             </div>
-
           </div>
 
         ) : (
 
           /* EMPTY CART */
           <div className="empty-cart">
-
             <div className="empty-cart-icon">
               🛒
             </div>
@@ -186,13 +273,10 @@ function Cart() {
             >
               Start Shopping
             </Link>
-
           </div>
-
         )}
 
       </div>
-
     </div>
   );
 }

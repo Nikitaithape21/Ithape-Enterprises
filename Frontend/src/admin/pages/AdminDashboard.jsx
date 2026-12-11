@@ -1,140 +1,145 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { adminDashboardService } from "../../services/apiService";
 import "../../admin/CSS/AdminDashboard.css";
 
-const stats = [
-  {
-    title: "Total Revenue",
-    value: "₹2,45,850",
-    change: "+12.8%",
-    label: "vs last month",
-    icon: "₹",
-    color: "orange",
-  },
-  {
-    title: "Total Orders",
-    value: "1,284",
-    change: "+8.2%",
-    label: "vs last month",
-    icon: "▤",
-    color: "blue",
-  },
-  {
-    title: "Total Products",
-    value: "356",
-    change: "+5.4%",
-    label: "vs last month",
-    icon: "▣",
-    color: "purple",
-  },
-  {
-    title: "Total Customers",
-    value: "892",
-    change: "+10.6%",
-    label: "vs last month",
-    icon: "♙",
-    color: "green",
-  },
-];
-
-const orders = [
-  {
-    id: "#IE1025",
-    customer: "Rahul Patil",
-    product: "Water Pump 1HP",
-    date: "09 Dec 2026",
-    amount: "₹4,500",
-    status: "Delivered",
-  },
-  {
-    id: "#IE1024",
-    customer: "Amit Shinde",
-    product: "Asian Paints 20L",
-    date: "09 Dec 2026",
-    amount: "₹3,200",
-    status: "Processing",
-  },
-  {
-    id: "#IE1023",
-    customer: "Sneha Jadhav",
-    product: "PVC Water Pipe",
-    date: "08 Dec 2026",
-    amount: "₹2,850",
-    status: "Pending",
-  },
-  {
-    id: "#IE1022",
-    customer: "Sagar More",
-    product: "Agriculture Cutter",
-    date: "08 Dec 2026",
-    amount: "₹8,900",
-    status: "Delivered",
-  },
-];
-
-const topProducts = [
-  {
-    name: "Water Pump 1HP",
-    category: "Water Pumps",
-    sold: 125,
-    revenue: "₹1,25,000",
-    icon: "💧",
-  },
-  {
-    name: "Asian Paints 20L",
-    category: "Paints",
-    sold: 98,
-    revenue: "₹98,000",
-    icon: "🎨",
-  },
-  {
-    name: "PVC Water Pipe",
-    category: "Plumbing",
-    sold: 84,
-    revenue: "₹67,200",
-    icon: "🔧",
-  },
-];
-
-const chartData = [
-  { month: "Jan", value: 35 },
-  { month: "Feb", value: 55 },
-  { month: "Mar", value: 42 },
-  { month: "Apr", value: 72 },
-  { month: "May", value: 60 },
-  { month: "Jun", value: 85 },
-  { month: "Jul", value: 68 },
-  { month: "Aug", value: 92 },
-  { month: "Sep", value: 74 },
-  { month: "Oct", value: 100 },
-  { month: "Nov", value: 82 },
-  { month: "Dec", value: 95 },
-];
-
 function AdminDashboard() {
+  const [summary, setSummary] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [lowStockProducts, setLowStockProducts] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadDashboard = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const [summaryData, ordersData, lowStockData] =
+        await Promise.all([
+          adminDashboardService.getSummary(),
+          adminDashboardService.getRecentOrders(),
+          adminDashboardService.getLowStockProducts(5),
+        ]);
+
+      setSummary(summaryData || {});
+      setOrders(Array.isArray(ordersData) ? ordersData : []);
+      setLowStockProducts(
+        Array.isArray(lowStockData) ? lowStockData : []
+      );
+
+    } catch (err) {
+      console.error("Dashboard loading error:", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Unable to load dashboard data. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  const formatCurrency = (amount) =>
+    `₹${Number(amount || 0).toLocaleString("en-IN", {
+      maximumFractionDigits: 2,
+    })}`;
+
+  const formatDate = (date) => {
+    if (!date) return "N/A";
+
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const stats = [
+    {
+      title: "Total Revenue",
+      value: formatCurrency(summary?.totalRevenue),
+      icon: "₹",
+      color: "orange",
+    },
+    {
+      title: "Total Orders",
+      value: summary?.totalOrders ?? 0,
+      icon: "▤",
+      color: "blue",
+    },
+    {
+      title: "Total Products",
+      value: summary?.totalProducts ?? 0,
+      icon: "▣",
+      color: "purple",
+    },
+    {
+      title: "Total Customers",
+      value: summary?.totalCustomers ?? 0,
+      icon: "♙",
+      color: "green",
+    },
+  ];
+
+  if (loading) {
+    return (
+      <div className="admin-dashboard">
+        <h2>Loading dashboard...</h2>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="admin-dashboard">
+        <h2>Dashboard Error</h2>
+        <p>{error}</p>
+
+        <button type="button" onClick={loadDashboard}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="admin-dashboard">
-      {/* Page heading */}
+
+      {/* PAGE HEADING */}
       <div className="dashboard-heading">
         <div>
           <h1>Dashboard Overview</h1>
-          <p>Welcome back! Here's what's happening with your store.</p>
+          <p>
+            Welcome back! Here's what's happening with your store.
+          </p>
         </div>
 
         <button
           className="dashboard-date-button"
           type="button"
         >
-          ▦ December 2026
+          ▦ {new Date().toLocaleDateString("en-IN", {
+            month: "long",
+            year: "numeric",
+          })}
         </button>
       </div>
 
-      {/* Statistics */}
+      {/* STATISTICS */}
       <div className="dashboard-stats">
         {stats.map((stat) => (
           <div className="dashboard-stat-card" key={stat.title}>
             <div className="stat-card-top">
-              <span className="stat-title">{stat.title}</span>
+              <span className="stat-title">
+                {stat.title}
+              </span>
 
               <div className={`stat-icon ${stat.color}`}>
                 {stat.icon}
@@ -143,51 +148,44 @@ function AdminDashboard() {
 
             <h2>{stat.value}</h2>
 
-            <div className="stat-bottom">
-              <span className="stat-change">{stat.change}</span>
-              <span>{stat.label}</span>
-            </div>
+            {stat.title === "Total Revenue" && (
+              <div className="stat-bottom">
+                <span>Paid orders revenue</span>
+              </div>
+            )}
           </div>
         ))}
       </div>
 
-      {/* Sales chart */}
+      {/* DASHBOARD MIDDLE SECTION */}
       <div className="dashboard-middle-grid">
+
+        {/* ORDER SUMMARY */}
         <div className="dashboard-panel sales-panel">
           <div className="panel-heading">
             <div>
-              <h3>Sales Overview</h3>
-              <p>Monthly sales performance</p>
+              <h3>Order Overview</h3>
+              <p>Current order statistics</p>
             </div>
-
-            <select defaultValue="2026" aria-label="Select year">
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
-            </select>
           </div>
 
           <div className="sales-summary">
-            <h2>₹2,45,850</h2>
-            <span>+12.8% compared to previous month</span>
+            <h2>{summary?.pendingOrders ?? 0}</h2>
+            <span>Pending Orders</span>
           </div>
 
-          <div className="sales-chart">
-            {chartData.map((item) => (
-              <div className="chart-column" key={item.month}>
-                <div className="chart-bar-wrapper">
-                  <div
-                    className="chart-bar"
-                    style={{ height: `${item.value}%` }}
-                    title={`${item.month}: ${item.value}%`}
-                  />
-                </div>
-                <span>{item.month}</span>
-              </div>
-            ))}
+          <div className="sales-summary">
+            <h2>{summary?.totalCategories ?? 0}</h2>
+            <span>Active Categories</span>
+          </div>
+
+          <div className="sales-summary">
+            <h2>{summary?.totalOrders ?? 0}</h2>
+            <span>Total Orders</span>
           </div>
         </div>
 
-        {/* Quick actions */}
+        {/* QUICK ACTIONS */}
         <div className="dashboard-panel quick-actions-panel">
           <div className="panel-heading">
             <div>
@@ -197,7 +195,11 @@ function AdminDashboard() {
           </div>
 
           <div className="quick-actions">
-            <button type="button" onClick={() => window.location.href = "/admin/products"}>
+
+            <button
+              type="button"
+              onClick={() => window.location.href = "/admin/products"}
+            >
               <span>＋</span>
               <div>
                 <strong>Add Product</strong>
@@ -206,7 +208,10 @@ function AdminDashboard() {
               <b>›</b>
             </button>
 
-            <button type="button" onClick={() => window.location.href = "/admin/categories"}>
+            <button
+              type="button"
+              onClick={() => window.location.href = "/admin/categories"}
+            >
               <span>▤</span>
               <div>
                 <strong>Add Category</strong>
@@ -215,7 +220,10 @@ function AdminDashboard() {
               <b>›</b>
             </button>
 
-            <button type="button" onClick={() => window.location.href = "/admin/orders"}>
+            <button
+              type="button"
+              onClick={() => window.location.href = "/admin/orders"}
+            >
               <span>▧</span>
               <div>
                 <strong>Manage Orders</strong>
@@ -224,7 +232,10 @@ function AdminDashboard() {
               <b>›</b>
             </button>
 
-            <button type="button" onClick={() => window.location.href = "/admin/inventory"}>
+            <button
+              type="button"
+              onClick={() => window.location.href = "/admin/inventory"}
+            >
               <span>▥</span>
               <div>
                 <strong>Check Inventory</strong>
@@ -232,11 +243,12 @@ function AdminDashboard() {
               </div>
               <b>›</b>
             </button>
+
           </div>
         </div>
       </div>
 
-      {/* Recent orders */}
+      {/* RECENT ORDERS */}
       <div className="dashboard-panel recent-orders-panel">
         <div className="panel-heading">
           <div>
@@ -244,18 +256,19 @@ function AdminDashboard() {
             <p>Latest customer orders from your store</p>
           </div>
 
-          <a href="/admin/orders" className="view-all-link">
+          <Link to="/admin/orders" className="view-all-link">
             View All →
-          </a>
+          </Link>
         </div>
 
         <div className="dashboard-table-wrapper">
           <table className="dashboard-table">
+
             <thead>
               <tr>
                 <th>Order ID</th>
                 <th>Customer</th>
-                <th>Product</th>
+                <th>Mobile</th>
                 <th>Date</th>
                 <th>Amount</th>
                 <th>Status</th>
@@ -263,67 +276,94 @@ function AdminDashboard() {
             </thead>
 
             <tbody>
-              {orders.map((order) => (
-                <tr key={order.id}>
-                  <td className="order-id">{order.id}</td>
-                  <td>{order.customer}</td>
-                  <td>{order.product}</td>
-                  <td>{order.date}</td>
-                  <td className="order-amount">{order.amount}</td>
-                  <td>
-                    <span
-                      className={`order-status ${order.status.toLowerCase()}`}
-                    >
-                      {order.status}
-                    </span>
+              {orders.length > 0 ? (
+                orders.map((order) => (
+                  <tr key={order.id}>
+                    <td className="order-id">
+                      {order.orderNumber || order.id}
+                    </td>
+
+                    <td>{order.customerName || "N/A"}</td>
+
+                    <td>{order.customerMobile || "N/A"}</td>
+
+                    <td>{formatDate(order.orderDate)}</td>
+
+                    <td className="order-amount">
+                      {formatCurrency(order.totalAmount)}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`order-status ${String(
+                          order.orderStatus || "pending"
+                        ).toLowerCase()}`}
+                      >
+                        {order.orderStatus || "N/A"}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="6">
+                    No orders found.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
+
           </table>
         </div>
       </div>
 
-      {/* Top products */}
+      {/* LOW STOCK PRODUCTS */}
       <div className="dashboard-panel top-products-panel">
         <div className="panel-heading">
           <div>
-            <h3>Top Selling Products</h3>
-            <p>Your best performing products</p>
+            <h3>Low Stock Products</h3>
+            <p>Products requiring inventory attention</p>
           </div>
 
-          <a href="/admin/products" className="view-all-link">
-            View Products →
-          </a>
+          <Link to="/admin/inventory" className="view-all-link">
+            View Inventory →
+          </Link>
         </div>
 
         <div className="top-products-list">
-          {topProducts.map((product, index) => (
-            <div className="top-product-row" key={product.name}>
-              <div className="top-product-icon">{product.icon}</div>
 
-              <div className="top-product-info">
-                <strong>{product.name}</strong>
-                <span>{product.category}</span>
-              </div>
+          {lowStockProducts.length > 0 ? (
+            lowStockProducts.map((product) => (
+              <div
+                className="top-product-row"
+                key={product.id}
+              >
+                <div className="top-product-icon">
+                  📦
+                </div>
 
-              <div className="top-product-sold">
-                <strong>{product.sold}</strong>
-                <span>Sold</span>
-              </div>
+                <div className="top-product-info">
+                  <strong>{product.name}</strong>
+                  <span>{product.sku || "No SKU"}</span>
+                </div>
 
-              <div className="top-product-revenue">
-                <strong>{product.revenue}</strong>
-                <span>Revenue</span>
-              </div>
+                <div className="top-product-sold">
+                  <strong>{product.stockQuantity ?? 0}</strong>
+                  <span>Available Stock</span>
+                </div>
 
-              <div className="top-product-rank">
-                #{index + 1}
+                <div className="top-product-rank">
+                  Low Stock
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          ) : (
+            <p>No low-stock products found.</p>
+          )}
+
         </div>
       </div>
+
     </div>
   );
 }

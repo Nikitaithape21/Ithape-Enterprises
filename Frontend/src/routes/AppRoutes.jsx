@@ -1,6 +1,19 @@
-
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+
+// Admin Pages
+import AdminLogin from "../admin/pages/AdminLogin";
+import AdminDashboard from "../admin/pages/AdminDashboard";
+import AdminProducts from "../admin/pages/AdminProducts";
+import AdminCategories from "../admin/pages/AdminCategories";
+import AdminOrders from "../admin/pages/AdminOrders";
+import AdminCustomers from "../admin/pages/AdminCustomers";
+import AdminInventory from "../admin/pages/AdminInventory";
+import AdminSettings from "../admin/pages/AdminSettings";
+
+// Admin Components
+import AdminLayout from "../admin/components/AdminLayout";
+import AdminProtectedRoute from "../admin/components/AdminProtectedRoute";
 
 // Main Pages
 import Home from "../pages/Home";
@@ -64,7 +77,6 @@ function ProtectedRoute({ children }) {
 function AppRoutes() {
   return (
     <Routes>
-
       {/* Main Pages */}
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
@@ -86,17 +98,11 @@ function AppRoutes() {
         element={<CategoryDetails />}
       />
 
-      <Route
-        path="/categories/:categoryId"
-        element={<CategoryDetails />}
-      />
+      <Route path="/categories/:categoryId" element={<CategoryDetails />} />
 
       {/* Products */}
       <Route path="/products" element={<Products />} />
-      <Route
-        path="/products/:productId"
-        element={<ProductDetails />}
-      />
+      <Route path="/products/:productId" element={<ProductDetails />} />
 
       {/* Search */}
       <Route path="/search" element={<SearchResults />} />
@@ -107,10 +113,7 @@ function AppRoutes() {
       {/* Authentication */}
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
-      <Route
-        path="/forgot-password"
-        element={<ForgotPassword />}
-      />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
 
       {/* Protected Account Pages */}
       <Route
@@ -180,9 +183,30 @@ function AppRoutes() {
         }
       />
 
+      {/* ADMIN AUTHENTICATION */}
+      <Route path="/admin/login" element={<AdminLogin />} />
+
+      {/* PROTECTED ADMIN PANEL */}
+      <Route
+        path="/admin"
+        element={
+          <AdminProtectedRoute>
+            <AdminLayout />
+          </AdminProtectedRoute>
+        }
+      >
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<AdminDashboard />} />
+        <Route path="products" element={<AdminProducts />} />
+        <Route path="categories" element={<AdminCategories />} />
+        <Route path="orders" element={<AdminOrders />} />
+        <Route path="customers" element={<AdminCustomers />} />
+        <Route path="inventory" element={<AdminInventory />} />
+        <Route path="settings" element={<AdminSettings />} />
+      </Route>
+
       {/* Invalid Routes */}
       <Route path="*" element={<NotFound />} />
-
     </Routes>
   );
 }

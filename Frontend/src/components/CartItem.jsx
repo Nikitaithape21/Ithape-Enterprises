@@ -11,7 +11,8 @@ function CartItem({
   if (!item) return null;
 
   const quantity = Number(item.quantity) || 1;
-  const price = Number(item.price) || 0;
+  const price = Number(item.unitPrice) || 0;
+  const subtotal = Number(item.subtotal) || price * quantity;
 
   return (
     <div className="cart-item">
@@ -19,18 +20,18 @@ function CartItem({
       {/* PRODUCT IMAGE */}
       <div className="cart-item-image">
         <img
-          src={item.image || "/placeholder.png"}
-          alt={item.name || "Product"}
+          src={item.imageUrl || "/placeholder.png"}
+          alt={item.productName || "Product"}
         />
       </div>
 
       {/* PRODUCT DETAILS */}
       <div className="cart-item-details">
-        <h3>{item.name}</h3>
+        <h3>{item.productName}</h3>
 
-        {item.category && (
+        {item.sku && (
           <p className="cart-item-category">
-            {item.category}
+            SKU: {item.sku}
           </p>
         )}
 
@@ -58,6 +59,7 @@ function CartItem({
             type="button"
             className="quantity-btn"
             onClick={() => increaseQuantity(item.id)}
+            disabled={quantity >= Number(item.stockQuantity)}
           >
             +
           </button>
@@ -68,7 +70,7 @@ function CartItem({
       {/* ITEM TOTAL AND REMOVE */}
       <div className="cart-item-actions">
         <span className="cart-item-total">
-          ₹{(price * quantity).toLocaleString("en-IN")}
+          ₹{subtotal.toLocaleString("en-IN")}
         </span>
 
         <button

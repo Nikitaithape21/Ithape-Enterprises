@@ -209,6 +209,8 @@ export const adminAuthService = {
 // PUBLIC PRODUCT APIs
 // ========================================
 export const productService = {
+
+    // Get all active products
     getAll: async (params = {}) => {
         const response = await api.get(
             "/products",
@@ -218,22 +220,43 @@ export const productService = {
         return response.data;
     },
 
+    // Get product by numeric database ID or SKU
+    // Example: 2 or P002
     getById: async (id) => {
+        const identifier = String(id).trim();
+
+        const isNumericId = /^\d+$/.test(identifier);
+
+        const endpoint = isNumericId
+            ? `/products/${encodeURIComponent(identifier)}`
+            : `/products/sku/${encodeURIComponent(identifier)}`;
+
+        const response = await api.get(endpoint);
+
+        return response.data;
+    },
+
+    // Get product directly by SKU
+    // Example: P002
+    getBySku: async (sku) => {
         const response = await api.get(
-            `/products/${id}`
+            `/products/sku/${encodeURIComponent(sku.trim())}`
         );
 
         return response.data;
     },
 
+    // Get product by slug
+    // Example: modular-switch
     getBySlug: async (slug) => {
         const response = await api.get(
-            `/products/slug/${slug}`
+            `/products/slug/${encodeURIComponent(slug)}`
         );
 
         return response.data;
     },
 
+    // Get products by category
     getByCategory: async (categoryId) => {
         const response = await api.get(
             `/products/category/${categoryId}`
@@ -242,6 +265,7 @@ export const productService = {
         return response.data;
     },
 
+    // Search, filter and sort products
     search: async (params = {}) => {
         const response = await api.get(
             "/products/search",

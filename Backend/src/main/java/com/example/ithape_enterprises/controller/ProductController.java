@@ -59,13 +59,22 @@ public class ProductController {
         return ResponseEntity.ok(response);
     }
 
-    // Get product by ID
-    @GetMapping("/{id}")
+    // Get product by numeric database ID
+    @GetMapping("/{id:\\d+}")
     public ResponseEntity<ProductResponse> getProductById(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
                 productService.getProductById(id));
+    }
+
+    // Get product by SKU, for example P002
+    @GetMapping("/sku/{sku}")
+    public ResponseEntity<ProductResponse> getProductBySku(
+            @PathVariable String sku) {
+
+        return ResponseEntity.ok(
+                productService.getProductBySku(sku));
     }
 
     // Get product by slug
