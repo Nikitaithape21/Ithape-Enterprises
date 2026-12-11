@@ -1,219 +1,172 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  adminProductService,
+  categoryService,
+} from "../../services/apiService";
 import "../../admin/CSS/AdminProducts.css";
-
-const categories = [
-  "Water Pumps",
-  "Paints",
-  "Plumbing",
-  "Electronics",
-  "Agriculture",
-];
-
-const categorySpecifications = {
-  "Water Pumps": ["Horsepower (HP)", "Voltage", "Phase", "Motor Type"],
-  Paints: ["Color", "Finish", "Volume", "Coverage"],
-  Plumbing: ["Material", "Diameter", "Length", "Pressure Rating"],
-  Electronics: ["Wattage", "Voltage", "Material", "Model Number"],
-  Agriculture: ["Machine Type", "Capacity", "Power", "Model Number"],
-};
-
-const initialProducts = [
-  {
-    id: 1,
-    name: "Kirloskar Water Pump 1HP",
-    sku: "WP-001",
-    category: "Water Pumps",
-    brand: "Kirloskar",
-    description: "1 HP water pump for domestic and agricultural use.",
-    price: 4500,
-    mrp: 5000,
-    stock: 25,
-    status: "Active",
-    images: [],
-    weight: "8 kg",
-    warranty: "1 Year",
-    featured: true,
-    specifications: {
-      "Horsepower (HP)": "1 HP",
-      Voltage: "220 V",
-      Phase: "Single Phase",
-      "Motor Type": "Electric",
-    },
-  },
-  {
-    id: 2,
-    name: "Asian Paints Royale 20L",
-    sku: "AP-002",
-    category: "Paints",
-    brand: "Asian Paints",
-    description: "Premium interior wall paint.",
-    price: 3200,
-    mrp: 3500,
-    stock: 18,
-    status: "Active",
-    images: [],
-    weight: "20 L",
-    warranty: "",
-    featured: false,
-    specifications: {
-      Color: "White",
-      Finish: "Smooth",
-      Volume: "20 L",
-      Coverage: "High",
-    },
-  },
-  {
-    id: 3,
-    name: "PVC Agriculture Pipe",
-    sku: "PP-003",
-    category: "Plumbing",
-    brand: "Generic",
-    description: "Durable PVC pipe for agricultural water supply.",
-    price: 850,
-    mrp: 950,
-    stock: 4,
-    status: "Active",
-    images: [],
-    weight: "5 kg",
-    warranty: "",
-    featured: false,
-    specifications: {
-      Material: "PVC",
-      Diameter: "2 inch",
-      Length: "3 m",
-      "Pressure Rating": "Standard",
-    },
-  },
-  {
-    id: 4,
-    name: "Electric Water Motor",
-    sku: "EM-004",
-    category: "Electronics",
-    brand: "Generic",
-    description: "Electric motor for water pumping applications.",
-    price: 5800,
-    mrp: 6200,
-    stock: 0,
-    status: "Inactive",
-    images: [],
-    weight: "12 kg",
-    warranty: "1 Year",
-    featured: false,
-    specifications: {
-      Wattage: "750 W",
-      Voltage: "220 V",
-      Material: "Metal",
-      "Model Number": "EM-004",
-    },
-  },
-  {
-    id: 5,
-    name: "Agriculture Cutter Machine",
-    sku: "AG-005",
-    category: "Agriculture",
-    brand: "Generic",
-    description: "Agricultural cutting machine.",
-    price: 8900,
-    mrp: 9500,
-    stock: 12,
-    status: "Active",
-    images: [],
-    weight: "25 kg",
-    warranty: "6 Months",
-    featured: true,
-    specifications: {
-      "Machine Type": "Cutter",
-      Capacity: "Standard",
-      Power: "Electric",
-      "Model Number": "AG-005",
-    },
-  },
-];
 
 const emptyForm = {
   name: "",
   description: "",
   sku: "",
-  category: "Water Pumps",
-  brand: "",
+  categoryId: "",
   price: "",
   mrp: "",
-  stock: "",
-  status: "Active",
-  images: [],
-  weight: "",
-  warranty: "",
+  stockQuantity: "",
+  imageUrl: "",
+  active: true,
   featured: false,
-  specifications: {},
 };
 
 function AdminProducts() {
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+
   const [showForm, setShowForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
-  const [imageError, setImageError] = useState("");
+  const [pageError, setPageError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  // ------------------------------------
+  // LOAD PRODUCTS AND CATEGORIES
+  // ------------------------------------
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      setPageError("");
+
+      const [productResponse, categoryResponse] = await Promise.all([
+        adminProductService.getAll(),
+        categoryService.getAll(),
+      ]);
+
+      setProducts(Array.isArray(productResponse) ? productResponse : []);
+      setCategories(Array.isArray(categoryResponse) ? categoryResponse : []);
+    } catch (error) {
+      console.error("Failed to load admin products:", error);
+      setPageError(
+        error.response?.data?.message ||
+          "Unable to load products. Please check your admin login and backend."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  // ------------------------------------
+  // NORMALIZED CATEGORY NAME
+  // ------------------------------------
+
+  const getCategoryName = (product) => {
+    return (
+      product.categoryName ||
+      categories.find(
+        (item) => Number(item.id) === Number(product.categoryId)
+      )?.name ||
+      "Uncategorized"
+    );
+  };
+
+  // ------------------------------------
+  // FILTER PRODUCTS
+  // ------------------------------------
 
   const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
-      const searchText = search.toLowerCase();
+    const searchText = search.trim().toLowerCase();
 
+    return products.filter((product) => {
       const matchesSearch =
-        product.name.toLowerCase().includes(searchText) ||
-        product.sku.toLowerCase().includes(searchText) ||
-        (product.brand || "").toLowerCase().includes(searchText);
+        (product.name || "").toLowerCase().includes(searchText) ||
+        (product.sku || "").toLowerCase().includes(searchText);
 
       const matchesCategory =
-        category === "All" || product.category === category;
+        category === "All" || getCategoryName(product) === category;
 
       return matchesSearch && matchesCategory;
     });
-  }, [products, search, category]);
+  }, [products, search, category, categories]);
+
+  // ------------------------------------
+  // SUMMARY COUNTS
+  // ------------------------------------
+
+  const activeCount = products.filter((product) => product.active).length;
 
   const lowStockCount = products.filter(
-    (product) => product.stock > 0 && product.stock <= 5
+    (product) =>
+      Number(product.stockQuantity) > 0 &&
+      Number(product.stockQuantity) <= 5
   ).length;
 
   const outOfStockCount = products.filter(
-    (product) => product.stock === 0
+    (product) => Number(product.stockQuantity) === 0
   ).length;
+
+  // ------------------------------------
+  // OPEN ADD FORM
+  // ------------------------------------
 
   const openAddForm = () => {
     setEditingProduct(null);
-    setFormData({ ...emptyForm, specifications: {}, images: [] });
+    setFormData({
+      ...emptyForm,
+      categoryId: categories.length ? String(categories[0].id) : "",
+    });
     setFormError("");
-    setImageError("");
     setShowForm(true);
   };
+
+  // ------------------------------------
+  // OPEN EDIT FORM
+  // ------------------------------------
 
   const openEditForm = (product) => {
     setEditingProduct(product);
 
     setFormData({
-      ...emptyForm,
-      ...product,
-      specifications: { ...product.specifications },
-      images: [...(product.images || [])],
-      price: String(product.price),
-      mrp: String(product.mrp || ""),
-      stock: String(product.stock),
+      name: product.name || "",
+      description: product.description || "",
+      sku: product.sku || "",
+      categoryId: String(product.categoryId || ""),
+      price: String(product.price ?? ""),
+      mrp: String(product.mrp ?? ""),
+      stockQuantity: String(product.stockQuantity ?? ""),
+      imageUrl: product.imageUrl || "",
+      active: Boolean(product.active),
+      featured: Boolean(product.featured),
     });
 
     setFormError("");
-    setImageError("");
     setShowForm(true);
   };
+
+  // ------------------------------------
+  // CLOSE FORM
+  // ------------------------------------
 
   const closeForm = () => {
     setShowForm(false);
     setEditingProduct(null);
     setFormError("");
-    setImageError("");
   };
+
+  // ------------------------------------
+  // INPUT CHANGE
+  // ------------------------------------
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -224,100 +177,20 @@ function AdminProducts() {
     }));
   };
 
-  const handleCategoryChange = (event) => {
-    const newCategory = event.target.value;
+  // ------------------------------------
+  // FORM SUBMIT: CREATE / UPDATE
+  // ------------------------------------
 
-    setFormData((previous) => ({
-      ...previous,
-      category: newCategory,
-      specifications: {},
-    }));
-  };
-
-  const handleSpecificationChange = (event) => {
-    const { name, value } = event.target;
-
-    setFormData((previous) => ({
-      ...previous,
-      specifications: {
-        ...previous.specifications,
-        [name]: value,
-      },
-    }));
-  };
-
-  const handleImageUpload = (event) => {
-    const selectedFiles = Array.from(event.target.files || []);
-
-    setImageError("");
-
-    const remainingSlots = 6 - formData.images.length;
-
-    if (remainingSlots <= 0) {
-      setImageError("You can upload a maximum of 6 images.");
-      event.target.value = "";
-      return;
-    }
-
-    const validFiles = selectedFiles.filter((file) =>
-      file.type.startsWith("image/")
-    );
-
-    if (validFiles.length !== selectedFiles.length) {
-      setImageError("Please select only image files.");
-    }
-
-    const filesToAdd = validFiles.slice(0, remainingSlots);
-
-    if (filesToAdd.length < validFiles.length) {
-      setImageError("Maximum 6 images are allowed.");
-    }
-
-    const oversizedFile = filesToAdd.find(
-      (file) => file.size > 5 * 1024 * 1024
-    );
-
-    if (oversizedFile) {
-      setImageError("Each image must be smaller than 5 MB.");
-      event.target.value = "";
-      return;
-    }
-
-    const newImages = filesToAdd.map((file) => ({
-      file,
-      preview: URL.createObjectURL(file),
-    }));
-
-    setFormData((previous) => ({
-      ...previous,
-      images: [...previous.images, ...newImages],
-    }));
-
-    event.target.value = "";
-  };
-
-  const removeImage = (index) => {
-    const imageToRemove = formData.images[index];
-
-    if (imageToRemove?.file && imageToRemove.preview) {
-      URL.revokeObjectURL(imageToRemove.preview);
-    }
-
-    setFormData((previous) => ({
-      ...previous,
-      images: previous.images.filter((_, i) => i !== index),
-    }));
-  };
-
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     setFormError("");
-    setImageError("");
+    setSuccessMessage("");
 
     const price = Number(formData.price);
-    const mrp = Number(formData.mrp || formData.price);
-    const stock = Number(formData.stock);
+    const mrp = Number(formData.mrp);
+    const stockQuantity = Number(formData.stockQuantity);
+    const categoryId = Number(formData.categoryId);
 
     if (
       !formData.name.trim() ||
@@ -331,64 +204,136 @@ function AdminProducts() {
     if (
       !Number.isFinite(price) ||
       !Number.isFinite(mrp) ||
-      !Number.isInteger(stock) ||
       price <= 0 ||
-      mrp < price ||
-      stock < 0
+      mrp <= 0 ||
+      !Number.isInteger(stockQuantity) ||
+      stockQuantity < 0
     ) {
       setFormError(
-        "Check your price, MRP and stock. MRP must be equal to or greater than selling price."
+        "Enter valid selling price, MRP and stock quantity."
       );
       return;
     }
 
-    const updatedProduct = {
-      ...formData,
-      name: formData.name.trim(),
-      sku: formData.sku.trim(),
-      brand: formData.brand.trim(),
-      description: formData.description.trim(),
-      price,
-      mrp,
-      stock,
-      specifications: { ...formData.specifications },
-    };
-
-    if (editingProduct) {
-      setProducts((previous) =>
-        previous.map((product) =>
-          product.id === editingProduct.id
-            ? { ...product, ...updatedProduct }
-            : product
-        )
-      );
-    } else {
-      setProducts((previous) => [
-        {
-          id: Date.now(),
-          ...updatedProduct,
-        },
-        ...previous,
-      ]);
+    if (mrp < price) {
+      setFormError("MRP must be equal to or greater than selling price.");
+      return;
     }
 
-    closeForm();
+    if (!Number.isInteger(categoryId) || categoryId <= 0) {
+      setFormError("Please select a valid category.");
+      return;
+    }
+
+    const payload = {
+      name: formData.name.trim(),
+      description: formData.description.trim(),
+      sku: formData.sku.trim(),
+      price,
+      mrp,
+      stockQuantity,
+      categoryId,
+      imageUrl: formData.imageUrl.trim() || null,
+      active: Boolean(formData.active),
+      featured: Boolean(formData.featured),
+    };
+
+    try {
+      setSaving(true);
+
+      if (editingProduct) {
+        await adminProductService.update(editingProduct.id, payload);
+        setSuccessMessage("Product updated successfully.");
+      } else {
+        await adminProductService.create(payload);
+        setSuccessMessage("Product added successfully.");
+      }
+
+      closeForm();
+      await loadData();
+    } catch (error) {
+      console.error("Product save failed:", error);
+
+      const responseMessage = error.response?.data?.message;
+
+      setFormError(
+        responseMessage ||
+          "Unable to save product. Please check the entered details."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleDelete = (id) => {
+  // ------------------------------------
+  // DELETE PRODUCT
+  // ------------------------------------
+
+  const handleDelete = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this product?"
     );
 
-    if (confirmed) {
-      setProducts((previous) =>
-        previous.filter((product) => product.id !== id)
+    if (!confirmed) return;
+
+    setPageError("");
+    setSuccessMessage("");
+
+    try {
+      await adminProductService.delete(id);
+      setSuccessMessage("Product deleted successfully.");
+      await loadData();
+    } catch (error) {
+      console.error("Product delete failed:", error);
+
+      setPageError(
+        error.response?.data?.message ||
+          "Unable to delete product. Please try again."
       );
     }
   };
 
+  // ------------------------------------
+  // ACTIVATE / DEACTIVATE PRODUCT
+  // ------------------------------------
+
+  const handleStatusChange = async (product) => {
+    try {
+      setPageError("");
+      setSuccessMessage("");
+
+      await adminProductService.updateStatus(
+        product.id,
+        !product.active
+      );
+
+      setSuccessMessage(
+        `Product ${product.active ? "deactivated" : "activated"} successfully.`
+      );
+
+      await loadData();
+    } catch (error) {
+      console.error("Product status update failed:", error);
+
+      setPageError(
+        error.response?.data?.message ||
+          "Unable to update product status."
+      );
+    }
+  };
+
+  // ------------------------------------
+  // FORMAT PRICE
+  // ------------------------------------
+
   const formatPrice = (price) =>
-    Number(price).toLocaleString("en-IN");
+    Number(price || 0).toLocaleString("en-IN", {
+      maximumFractionDigits: 2,
+    });
+
+  // ------------------------------------
+  // PAGE UI
+  // ------------------------------------
 
   return (
     <div className="admin-products">
@@ -399,7 +344,7 @@ function AdminProducts() {
           <span className="products-eyebrow">STORE CATALOGUE</span>
           <h1>Product Management</h1>
           <p>
-            Manage your products, photos, prices, stock and specifications.
+            Manage your products, photos, prices and stock.
           </p>
         </div>
 
@@ -407,10 +352,21 @@ function AdminProducts() {
           type="button"
           className="add-product-btn"
           onClick={openAddForm}
+          disabled={categories.length === 0}
         >
           + Add New Product
         </button>
       </div>
+
+      {/* MESSAGES */}
+
+      {pageError && (
+        <p className="product-form-error">{pageError}</p>
+      )}
+
+      {successMessage && (
+        <p className="product-success-message">{successMessage}</p>
+      )}
 
       {/* SUMMARY CARDS */}
 
@@ -422,7 +378,7 @@ function AdminProducts() {
 
         <div className="product-summary-card">
           <span>Active Products</span>
-          <h2>{products.filter((p) => p.status === "Active").length}</h2>
+          <h2>{activeCount}</h2>
         </div>
 
         <div className="product-summary-card">
@@ -448,7 +404,7 @@ function AdminProducts() {
           <div className="products-filters">
             <input
               type="search"
-              placeholder="Search name, brand or SKU..."
+              placeholder="Search name or SKU..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -461,8 +417,8 @@ function AdminProducts() {
               <option value="All">All Categories</option>
 
               {categories.map((item) => (
-                <option key={item} value={item}>
-                  {item}
+                <option key={item.id} value={item.name}>
+                  {item.name}
                 </option>
               ))}
             </select>
@@ -484,82 +440,109 @@ function AdminProducts() {
             </thead>
 
             <tbody>
-              {filteredProducts.length > 0 ? (
-                filteredProducts.map((product) => (
-                  <tr key={product.id}>
-                    <td>
-                      <div className="product-table-info">
-                        {product.images?.[0]?.preview ? (
-                          <img
-                            src={product.images[0].preview}
-                            alt={product.name}
-                          />
-                        ) : (
-                          <div className="product-image-placeholder">
-                            <span>IE</span>
+              {loading ? (
+                <tr>
+                  <td colSpan="7" className="empty-products">
+                    Loading products...
+                  </td>
+                </tr>
+              ) : filteredProducts.length > 0 ? (
+                filteredProducts.map((product) => {
+                  const stock = Number(product.stockQuantity || 0);
+
+                  return (
+                    <tr key={product.id}>
+                      <td>
+                        <div className="product-table-info">
+                          {product.imageUrl ? (
+                            <img
+                              src={product.imageUrl}
+                              alt={product.name}
+                              onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                              }}
+                            />
+                          ) : (
+                            <div className="product-image-placeholder">
+                              <span>IE</span>
+                            </div>
+                          )}
+
+                          <div className="product-details-cell">
+                            <strong className="product-name">
+                              {product.name}
+                            </strong>
+                            <small>
+                              {product.featured
+                                ? "Featured Product"
+                                : "Regular Product"}
+                            </small>
                           </div>
-                        )}
-
-                        <div className="product-details-cell">
-                          <strong className="product-name">
-                            {product.name}
-                          </strong>
-                          <small>{product.brand || "No brand"}</small>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td>{product.sku}</td>
+                      <td>{product.sku}</td>
 
-                    <td>{product.category}</td>
+                      <td>{getCategoryName(product)}</td>
 
-                    <td className="admin-product-price">
-                      ₹{formatPrice(product.price)}
-                    </td>
+                      <td className="admin-product-price">
+                        ₹{formatPrice(product.price)}
+                      </td>
 
-                    <td>
-                      <span
-                        className={`stock-label ${
-                          product.stock === 0
-                            ? "out"
-                            : product.stock <= 5
-                              ? "low"
-                              : "available"
-                        }`}
-                      >
-                        {product.stock}
-                      </span>
-                    </td>
-
-                    <td>
-                      <span
-                        className={`product-status ${product.status.toLowerCase()}`}
-                      >
-                        {product.status}
-                      </span>
-                    </td>
-
-                    <td>
-                      <div className="product-action-buttons">
-                        <button
-                          type="button"
-                          className="edit-product-btn"
-                          onClick={() => openEditForm(product)}
+                      <td>
+                        <span
+                          className={`stock-label ${
+                            stock === 0
+                              ? "out"
+                              : stock <= 5
+                                ? "low"
+                                : "available"
+                          }`}
                         >
-                          Edit
-                        </button>
+                          {stock}
+                        </span>
+                      </td>
 
-                        <button
-                          type="button"
-                          className="delete-product-btn"
-                          onClick={() => handleDelete(product.id)}
+                      <td>
+                        <span
+                          className={`product-status ${
+                            product.active ? "active" : "inactive"
+                          }`}
                         >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                          {product.active ? "Active" : "Inactive"}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="product-action-buttons">
+                          <button
+                            type="button"
+                            className="edit-product-btn"
+                            onClick={() => openEditForm(product)}
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            className="edit-product-btn"
+                            onClick={() => handleStatusChange(product)}
+                          >
+                            {product.active ? "Deactivate" : "Activate"}
+                          </button>
+
+                          <button
+                            type="button"
+                            className="delete-product-btn"
+                            onClick={() => handleDelete(product.id)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
                   <td colSpan="7" className="empty-products">
@@ -598,7 +581,7 @@ function AdminProducts() {
                 </h2>
 
                 <p>
-                  Add product information, images, pricing and specifications.
+                  Enter product information, pricing, stock and image URL.
                 </p>
               </div>
 
@@ -632,6 +615,7 @@ function AdminProducts() {
                       value={formData.name}
                       onChange={handleChange}
                       placeholder="e.g. Kirloskar Water Pump 1HP"
+                      maxLength="150"
                       required
                     />
                   </div>
@@ -644,6 +628,7 @@ function AdminProducts() {
                       onChange={handleChange}
                       placeholder="Describe product features, usage and benefits..."
                       rows="4"
+                      maxLength="3000"
                       required
                     />
                   </div>
@@ -651,26 +636,19 @@ function AdminProducts() {
                   <div className="product-form-group">
                     <label>Category *</label>
                     <select
-                      value={formData.category}
-                      onChange={handleCategoryChange}
+                      name="categoryId"
+                      value={formData.categoryId}
+                      onChange={handleChange}
                       required
                     >
+                      <option value="">Select Category</option>
+
                       {categories.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
+                        <option key={item.id} value={item.id}>
+                          {item.name}
                         </option>
                       ))}
                     </select>
-                  </div>
-
-                  <div className="product-form-group">
-                    <label>Brand</label>
-                    <input
-                      name="brand"
-                      value={formData.brand}
-                      onChange={handleChange}
-                      placeholder="Enter brand name"
-                    />
                   </div>
 
                   <div className="product-form-group">
@@ -680,6 +658,7 @@ function AdminProducts() {
                       value={formData.sku}
                       onChange={handleChange}
                       placeholder="e.g. WP-001"
+                      maxLength="100"
                       required
                     />
                   </div>
@@ -687,12 +666,17 @@ function AdminProducts() {
                   <div className="product-form-group">
                     <label>Product Status</label>
                     <select
-                      name="status"
-                      value={formData.status}
-                      onChange={handleChange}
+                      name="active"
+                      value={String(formData.active)}
+                      onChange={(event) =>
+                        setFormData((previous) => ({
+                          ...previous,
+                          active: event.target.value === "true",
+                        }))
+                      }
                     >
-                      <option value="Active">Active</option>
-                      <option value="Inactive">Inactive</option>
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
                     </select>
                   </div>
                 </div>
@@ -725,15 +709,16 @@ function AdminProducts() {
                   </div>
 
                   <div className="product-form-group">
-                    <label>MRP (₹)</label>
+                    <label>MRP (₹) *</label>
                     <input
                       type="number"
                       name="mrp"
-                      min="0"
+                      min="0.01"
                       step="0.01"
                       value={formData.mrp}
                       onChange={handleChange}
                       placeholder="Enter MRP"
+                      required
                     />
                   </div>
 
@@ -741,10 +726,10 @@ function AdminProducts() {
                     <label>Available Stock *</label>
                     <input
                       type="number"
-                      name="stock"
+                      name="stockQuantity"
                       min="0"
                       step="1"
-                      value={formData.stock}
+                      value={formData.stockQuantity}
                       onChange={handleChange}
                       placeholder="Enter quantity"
                       required
@@ -768,128 +753,60 @@ function AdminProducts() {
                 </div>
               </section>
 
-              {/* PRODUCT PHOTOS */}
+              {/* PRODUCT IMAGE URL */}
 
               <section className="product-form-section">
                 <div className="product-form-section-heading">
                   <span className="product-form-step">03</span>
                   <div>
-                    <h3>Product Photos</h3>
+                    <h3>Product Photo</h3>
                     <p>
-                      Upload up to 6 images. The first image is the main
-                      product photo.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="product-image-upload-area">
-                  <input
-                    id="productImages"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleImageUpload}
-                    disabled={formData.images.length >= 6}
-                  />
-
-                  <label htmlFor="productImages">
-                    <span className="product-upload-icon">＋</span>
-                    <strong>Upload Product Images</strong>
-                    <small>
-                      Choose JPG, PNG or WEBP images · Max 5 MB each
-                    </small>
-                    <span className="product-upload-button">
-                      Browse Images
-                    </span>
-                  </label>
-                </div>
-
-                {imageError && (
-                  <p className="product-form-error">{imageError}</p>
-                )}
-
-                {formData.images.length > 0 && (
-                  <div className="product-image-preview-grid">
-                    {formData.images.map((image, index) => (
-                      <div
-                        className="product-image-preview"
-                        key={`${image.preview}-${index}`}
-                      >
-                        <img
-                          src={image.preview}
-                          alt={`Product preview ${index + 1}`}
-                        />
-
-                        {index === 0 && (
-                          <span className="main-product-image-label">
-                            MAIN PHOTO
-                          </span>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => removeImage(index)}
-                          aria-label={`Remove image ${index + 1}`}
-                        >
-                          ×
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-
-              {/* SPECIFICATIONS */}
-
-              <section className="product-form-section">
-                <div className="product-form-section-heading">
-                  <span className="product-form-step">04</span>
-                  <div>
-                    <h3>Specifications</h3>
-                    <p>
-                      Add technical details based on the selected category.
+                      Enter an image URL. The backend currently stores one
+                      image URL per product.
                     </p>
                   </div>
                 </div>
 
                 <div className="product-form-grid">
-                  {categorySpecifications[formData.category].map(
-                    (specification) => (
-                      <div
-                        className="product-form-group"
-                        key={specification}
-                      >
-                        <label>{specification}</label>
-                        <input
-                          name={specification}
-                          value={
-                            formData.specifications[specification] || ""
-                          }
-                          onChange={handleSpecificationChange}
-                          placeholder={`Enter ${specification.toLowerCase()}`}
-                        />
-                      </div>
-                    )
-                  )}
-
-                  <div className="product-form-group">
-                    <label>Weight / Volume</label>
+                  <div className="product-form-group full-width">
+                    <label>Product Image URL</label>
                     <input
-                      name="weight"
-                      value={formData.weight}
+                      type="url"
+                      name="imageUrl"
+                      value={formData.imageUrl}
                       onChange={handleChange}
-                      placeholder="e.g. 10 kg or 20 L"
+                      placeholder="https://example.com/product-image.jpg"
+                      maxLength="1000"
                     />
                   </div>
+                </div>
 
-                  <div className="product-form-group">
-                    <label>Warranty</label>
-                    <input
-                      name="warranty"
-                      value={formData.warranty}
-                      onChange={handleChange}
-                      placeholder="e.g. 1 Year"
-                    />
+                {formData.imageUrl.trim() && (
+                  <div className="product-image-preview-grid">
+                    <div className="product-image-preview">
+                      <img
+                        src={formData.imageUrl}
+                        alt="Product preview"
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                        }}
+                      />
+                      <span className="main-product-image-label">
+                        MAIN PHOTO
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              {/* FEATURED PRODUCT */}
+
+              <section className="product-form-section">
+                <div className="product-form-section-heading">
+                  <span className="product-form-step">04</span>
+                  <div>
+                    <h3>Store Display</h3>
+                    <p>Choose whether to feature this product.</p>
                   </div>
                 </div>
 
@@ -923,12 +840,21 @@ function AdminProducts() {
                   type="button"
                   className="cancel-product-btn"
                   onClick={closeForm}
+                  disabled={saving}
                 >
                   Cancel
                 </button>
 
-                <button type="submit" className="save-product-btn">
-                  {editingProduct ? "Update Product" : "Save Product"}
+                <button
+                  type="submit"
+                  className="save-product-btn"
+                  disabled={saving}
+                >
+                  {saving
+                    ? "Saving..."
+                    : editingProduct
+                      ? "Update Product"
+                      : "Save Product"}
                 </button>
               </div>
             </form>
